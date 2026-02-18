@@ -1,0 +1,1215 @@
+{%load static%}
+{%load static%}
+{% load widget_tweaks %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <title>Mastawekia.net Profile page</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            min-height: 100vh;
+            background-color: #f5f5f5;
+            transition: margin-left 0.4s;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 300px;
+            background: #2c3e50;
+            color: white;
+            height: 100vh;
+            position: fixed;
+            top: 71px;
+            left: -300px;
+            transition: left 0.4s ease;
+            padding: 20px;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            z-index: 100;
+        }
+
+        .sidebar.active {
+            left: 0;
+        }
+
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2px;
+            
+            
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: black;
+            font-size: 1.5rem;
+            cursor: pointer;
+            
+        }
+
+        .search-container {
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            background: #34495e;
+            color: white;
+        }
+
+        .search-input::placeholder {
+            color: #bdc3c7;
+        }
+
+        .search-input:focus {
+            outline: 2px solid #3498db;
+        }
+
+        /* Main Content Styles */
+        .content {
+            flex: 1;
+            
+            transition: margin-left 0.4s;
+            
+            top: 0;
+            left: 0;
+        }
+
+        .search-trigger {
+            padding: 12px 20px;
+            font-size: 1rem;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            transition: background 0.3s;
+        }
+
+        .search-trigger:hover {
+            background: #2980b9;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s;
+            z-index: 99;
+        }
+          .shadow-md{
+            width: 100%;
+          }
+        .overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }.sidebar:hover{
+            max-height: 100%;
+            overflow-y: auto;
+        }@media(max-width:480px){
+            .sidebar{
+                top:50px;
+            }
+        }.sidebar-content{
+            margin-bottom: 160px;
+        }
+    </style>
+</head>
+<body>
+
+    
+
+    <!-- Sidebar -->
+    <aside class="sidebar bg-white " id="sidebar" style="background-color:white;">
+        <div>
+        <div class="sidebar-header">
+            <span></span>
+            <button class="close-btn" id="close-btn">&times;</button>
+        </div>
+         
+     </div>
+        <div class="sidebar-content" >
+           
+               <div class="bg-white p-6 rounded-xl shadow-md sticky top-4">
+                    <div class="flex flex-col items-center text-center mb-6">
+                        <div class="relative mb-4">
+                            <img src="{%static 'img/admin-avatar.png'%}" alt="Profile" class="h-24 w-24 rounded-full object-cover">
+                            <button class="absolute bottom-0 right-0 bg-indigo-600 text-white p-2 rounded-full hover:bg-indigo-700 transition">
+                                <i class="fas fa-camera text-sm"></i>
+                            </button>
+                        </div>
+                        <h2 class="text-xl font-bold text-gray-800">{{request.user.first_name}} {{request.user.last_name}}</h2>
+                        <p class="text-gray-600">{{request.user.skill}}</p>
+                        <div class="mt-2 flex text-yellow-400">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star-half-alt"></i>
+                        </div>
+                         <div class="mt-2 flex text-green-900">
+                          Your Id:({{request.user.uid}})
+                        </div>
+                         {%for chap in chap%}
+                        <div class="mt-2 flex ">
+                          {{chap.sub_day}} days left
+                        </div>
+                        {%endfor%}
+                    </div>
+                    
+                    <nav class="space-y-2">
+                        <a href="#" id="ov" class="block px-4 py-2 bg-indigo-50 text-indigo-700 rounded-md font-medium">
+                            <i class="fas fa-user-circle mr-2"></i> Profile Overview
+                        </a>
+                        <a href="#" id="ma" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-md">
+                            <i class="fas fa-briefcase mr-2"></i> My Applications
+                        </a>
+                        <a href="#" id="sj" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-md">
+                            <i class="fas fa-heart mr-2"></i> Saved jobs
+                        </a>
+                        <a href="#" id="mr" class=" block px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-md">
+                            <i class="fas fa-crown text-yellow-400 mr-2"></i> Premium
+                        </a>
+                        <a href="#" id="nt" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-md">
+                            <i class="fas fa-bell mr-2"></i> Notifications
+                        </a>
+                        <a href="#" id="mag" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-md">
+                            <i class="fas fa-users mr-2"></i> My Agency
+                        </a>
+                        <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-md" id="accountd">
+                            <i class="fas fa-cog mr-2"></i> Account Settings
+                        </a>
+                       
+                        <a href="{%url 'job:logout_user'%}" class="block px-4 py-2 text-red-600 hover:bg-red-50 rounded-md mt-4">
+                            <i class="fas fa-sign-out-alt mr-2"></i> Logout
+                        </a>
+                    </nav>
+                </div>
+           
+        </div>
+    </aside>
+
+    <!-- Overlay -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Main Content -->
+    <main class="content" id="content">
+        <header class=" shadow-sm sticky top-0 z-50" style="background-color: #ff9900;">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+               
+               <button id="search-trigger" class=" text-gray-700">
+                <i class="fas fa-bars text-2xl"></i>
+            </button>
+            </div>
+            
+            <nav class="hidden md:flex items-center space-x-8">
+                <a href="{%url 'job:home'%}" class="text-gray-700 hover:text-indigo-600 transition" style="text-decoration: none;">Home</a>
+                <a href="{%url 'job:job_home'%}" class="text-gray-700 hover:text-indigo-600 transition" style="text-decoration: none;">Jobs</a>
+                <a href="{%url 'tender:tender_home'%}" class="text-gray-700 hover:text-indigo-600 transition" style="text-decoration: none;">Tenders</a>
+                <a href="{%url 'tender:aboutUs'%}" class="text-gray-700 hover:text-indigo-600 transition" style="text-decoration: none;">About</a>
+                <a href="{%url 'tender:contactUs'%}" class="text-gray-700 hover:text-indigo-600 transition" style="text-decoration: none;">Contact</a>
+                
+                <div class="flex items-center space-x-4 ml-6">
+                    {%if request.user.is_authenticated%}
+                    {%if request.user.typ == 1%}
+                      <a href="{%url 'tender:profile'%}" class="px-4 py-2 text-indigo-600 border border-indigo-600 rounded-md hover:bg-indigo-50 transition"><img src="{%static 'img/admin-avatar.png'%}" style="width:30px;height: 30px;border-radius: 50%;" /></a>
+                    {%elif request.user.typ == 2 %}
+                    <a href="{%url 'job:profile'%}" class="px-4 py-2 text-indigo-600 border border-indigo-600 rounded-md hover:bg-indigo-50 transition"><img src="{%static 'img/admin-avatar.png'%}" style="width:30px;height: 30px;border-radius: 50%;" /></a>
+                    {%else%}
+                      <a href="#" class="px-4 py-2 text-indigo-600 border border-indigo-600 rounded-md hover:bg-indigo-50 transition"><img src="{%static 'img/admin-avatar.png'%}" style="width:30px;height: 30px;border-radius: 50%;" /></a>
+                    {%endif%}
+                    {%else%}
+                    <a href="{%url 'job:login_user'%}" class="px-4 py-2 text-indigo-600 border border-indigo-600 rounded-md hover:bg-indigo-50 transition" style="text-decoration: none;">Login</a>
+                    <a href="{%url 'job:register'%}" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition" style="text-decoration: none;">Register</a>
+                    {%endif%}
+                </div>
+            </nav>
+            
+            <!-- Mobile menu button -->
+            <button id="mobile-menu-button" class="md:hidden text-gray-700">
+               <img src="{%static 'img/admin-avatar.png'%}" style="width:30px;height: 30px;border-radius: 50%;" />
+            </button>
+        </div>
+        
+        <!-- Mobile menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white py-2 px-4 shadow-lg">
+            <a href="{%url 'job:home'%}" class="block py-2 text-gray-700 hover:text-indigo-600" style="text-decoration: none;">Home</a>
+            <a href="{%url 'job:job_home'%}" class="block py-2 text-gray-700 hover:text-indigo-600" style="text-decoration: none;">Jobs</a>
+            <a href="{%url 'tender:tender_home'%}" class="block py-2 text-gray-700 hover:text-indigo-600" style="text-decoration: none;">Tenders</a>
+            <a href="{%url 'tender:aboutUs'%}" class="block py-2 text-gray-700 hover:text-indigo-600" style="text-decoration: none;">About</a>
+            <a href="{%url 'tender:contactUs'%}" class="block py-2 text-gray-700 hover:text-indigo-600" style="text-decoration: none;">Contact</a>
+            <div class="pt-2 border-t mt-2">
+               {%if request.user.is_authenticated%}
+                    {%if request.user.typ == 1%}
+                      <a href="{%url 'tender:profile'%}" class="flex"><img src="{%static 'img/admin-avatar.png'%}" style="width:30px;height: 30px;border-radius: 50%;" />Profile</a> 
+                    {%elif request.user.typ == 2 %}
+                    <a href="{%url 'job:profile'%}" class="flex"><img src="{%static 'img/admin-avatar.png'%}" style="width:30px;height: 30px;border-radius: 50%;" />Profile</a> 
+                    {%else%}
+                      <a href="#" class="flex"><img src="{%static 'img/admin-avatar.png'%}" style="width:30px;height: 30px;border-radius: 50%;" /> Profile</a> 
+                    {%endif%}
+                    {%else%}
+                    <a href="{%url 'job:login_user'%}" class="px-4 py-2 text-indigo-600 border border-indigo-600 rounded-md hover:bg-indigo-50 transition" style="text-decoration: none;">Login</a>
+                    <a href="{%url 'job:register'%}" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition" style="text-decoration: none;">Register</a>
+                    {%endif%}
+            </div>
+        </div>
+    </header>
+      <main class="py-8">
+    <div class="container mx-auto px-4">
+        <div class="flex flex-col lg:flex-row gap-8">
+            <!-- Profile Sidebar -->
+            <div class="lg:w-1/4">
+                
+            </div>
+             <div class="lg:w-3/4" style="display:none;" id="myagancy">
+                <div class=" justify-between items-center mb-6">
+                   
+                   <div class="bg-white p-6 rounded-xl shadow-md">
+                    <h2 class="text-xl font-bold text-gray-800 bg-yellow-300 rounded p-3">my agency</h2>
+                       <div class=" p-2 justify-between hover text-indigo-800">
+                         <span class="px-3 text-xl font-bold text-gray-800">Total {{total_gain}} ETB
+                            
+                            
+
+                        </span>
+                         <span class="px-3 text-xl font-bold text-gray-800">withdrawed {{withdraw}} ETB</span>
+                         
+                        
+                          
+                       </div>
+                       <div class=" p-2 justify-between hover text-indigo-800">
+                          <span class="px-3 text-xl font-bold text-gray-800">Remaining {{remain}} ETB</span>
+                        <span class="px-3 text-xl font-bold text-gray-800">Total {{total_promo}} Friends</span>   
+                        <div class="flex p-2 justify-between hover text-indigo-800">
+                            {%if remain > 200%}
+                            <form action="{%url 'job:request_payement'%}" method="post">
+                                {%csrf_token%}
+                           
+                            {%render_field requestForm.amount max=remain min="200" class="border" placeholder=remain value=remain%}
+                            {%render_field requestForm.method %}
+                        <button class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition">Withdraw</button>
+                        </form>
+                        {%else%}
+                        <span>Withdraw available when your reach 200 ETB</span>
+                        {%endif%}
+                         
+                          
+                       </div>
+                       <div class=" p-2  hover text-indigo-800">
+                        <h1>Your friends </h1>
+<div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Id</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Full name</th>
+                                    
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                <!-- Application 1 -->
+                                {%for promo in promo%}
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="font-medium text-gray-900">{{forloop.counter}}</div>
+                                    </td>
+                                     <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">{{promo.promoted.uid}}</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-gray-600">{{promo.promoted.first_name}} {{promo.promoted.last_name}}</div>
+                                    </td>
+                                   
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">{{promo.date}}</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        <a href="#" class="text-indigo-600 hover:text-indigo-900">View</a>
+                                    </td>
+                                </tr>
+                                {%endfor%}
+                              
+                            </tbody>
+                        </table>
+                    </div>
+
+                        
+                          
+                       </div>
+                   </div>  
+                    </div>
+                </div>
+             </div>
+             <div class="lg:w-3/4" style="display:none;" id="myapplication">
+                <div class="flex justify-between items-center mb-6">
+                  
+                    <!-- Recent Applications -->
+                <div class="bg-white p-6 rounded-xl shadow-md">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-xl font-bold text-gray-800">My Applications</h2>
+                        <a href="#" class="text-indigo-600 hover:text-indigo-800 font-medium">.</a>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200" style="display:none">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Job Title</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Company</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Applied On</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                <!-- Application 1 -->
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="font-medium text-gray-900">Senior React Developer</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-gray-600">abias tech Inc.</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-gray-600">Oct 12, 2023</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">In Review</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        <a href="#" class="text-indigo-600 hover:text-indigo-900">View</a>
+                                    </td>
+                                </tr>
+                                
+                                <!-- Application 2 -->
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="font-medium text-gray-900">UI/UX Designer</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-gray-600">Creativesquid</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-gray-600">Oct 5, 2023</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">Interview</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        <a href="#" class="text-indigo-600 hover:text-indigo-900">View</a>
+                                    </td>
+                                </tr>
+                                
+                                <!-- Application 3 -->
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="font-medium text-gray-900">Full Stack Engineer</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-gray-600">Devopstech</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-gray-600">Sep 28, 2023</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">Rejected</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        <a href="#" class="text-indigo-600 hover:text-indigo-900">View</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>  
+                    
+                </div>
+             </div>
+              <div class="lg:w-3/4" style="display:none;" id="savedjob">
+                <div class=" justify-between items-center mb-6">
+                   
+                   <div class="bg-white p-6 rounded-xl shadow-md">
+                    <h2 class="text-xl font-bold text-gray-800 bg-yellow-300 rounded p-3">Saved jobs</h2>
+                       
+                       <div class="p-2 justify-between hover text-indigo-800">
+                        <h1>Your jobs </h1>
+                       <div class="overflow-x-auto" style="max-width: 100%;overflow-x: auto;">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">job Title</th>
+                                   
+                                    
+                                    
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                <!-- Application 1 -->
+                                {%for saved in saved_job%}
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="font-medium text-gray-900">{{forloop.counter}}</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="font-medium text-gray-900">{{saved.title}}</div>
+                                    </td>
+                                   
+                                   
+                                   
+                                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        <a href="{%url 'job:jobsDetails' saved.job.id%}" class="text-indigo-600 hover:text-indigo-900">View</a>
+                                    </td>
+                                </tr>
+                                {%endfor%}
+                                
+                               
+                            </tbody>
+                        </table>
+                    </div>
+
+                        
+                          
+                       </div>
+                   </div>  
+                    
+                </div>
+
+             </div>
+             <div class="lg:w-3/4" style="display:none;" id="acd">
+               <div class="  items-center mb-6">
+                   
+                   <div class="bg-white p-6 rounded-xl shadow-md">
+                    <h2 class="text-xl font-bold text-gray-800 bg-yellow-300 rounded p-3">Account settings</h2>
+                       
+                       
+          
+                     {%for message in messages%}
+                    <div class="alert alert-sucess">
+                       {{message}} 
+                    </div>
+                    {%endfor%}
+                    {%endif%}
+                    <div class="shadow m-4 px-2">
+                    <form action="{%url 'users:changePassword'%}" method="post">
+                        {%csrf_token%}
+                        
+                            
+                  <label>Current password</label> 
+                        <input type="password" name="cpassword" id="password" class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="••••••••">
+                            <label>New password</label> 
+                        <input type="password" name="npassword" id="password" class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="••••••••">
+                        <label>Comfirm password</label> 
+                        <input type="password" name="rpassword" id="password" class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="••••••••">
+                        <br>
+                        <button type="submit" class="w-full py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition">Change Password</button>
+                    </form>
+                </div>
+                
+           
+<div>
+    <h4 class="section-title">Add withdraw method</h4>
+</div>
+                        
+                          
+                      
+                   </div>  
+                    
+                </div>
+
+
+             </div>
+             <div class="lg:w-3/4" style="display:none;" id="exp">
+                <div class="justify-between items-center mb-6">
+                   <h2 class="text-xl font-bold text-gray-800">Add Your Work expriance</h2>
+                   <form action="{%url 'job:addEexpriance'%}" method="post">
+                   {%csrf_token%}  
+                   {%for field in exprianceform%}
+                       <label class="block text-gray-700 mb-1">{{field.label}}</label>
+                       {%render_field field class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder=field.label%}
+                       {%endfor%}
+                       <button class="btn  px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition">Add now</button>
+                   </form>
+                    
+                </div>
+                
+             </div>
+              <div class="lg:w-3/4" style="display:none;" id="myresume">
+                <div class=" justify-between items-center mb-6">
+                   <div id="jobs-plans" class="grid gap-6 md:grid-cols-2 px-5">
+            <!-- 3 Month Plan -->
+            <div class="bg-white rounded-lg shadow-lg overflow-hidden transition-all duration-300 hover:shadow-xl hover:transform hover:-translate-y-1 px-4 " style="display:none">
+                <div class="px-6 py-8">
+                    <div class=" items-center justify-between">
+                        <h3 class="text-2xl font-bold text-gray-900">3 Months</h3>
+                        <span class="px-3 py-1 text-sm font-semibold text-blue-800 bg-blue-100 rounded-full">Popular</span>
+                    </div>
+                    <div class="mt-4">
+                        <span class="text-4xl font-extrabold text-gray-900"></span>
+                        <span class="text-base font-medium text-gray-500">/month</span>
+                    </div>
+                    <p class="mt-4 text-gray-500"></p>
+                    <ul class="mt-6 space-y-3">
+                        <li class="flex items-center">
+                            <svg class="h-5 w-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span class="ml-3 text-gray-700"> unlimited email notification</span>
+                        </li>
+                        <li class="flex items-center">
+                            <svg class="h-5 w-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span class="ml-3 text-gray-700">explore unlimited jobs </span>
+                        </li>
+                        <li class="flex items-center">
+                            <svg class="h-5 w-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span class="ml-3 text-gray-700">Upload 1 CV</span>
+                        </li>
+                        <li class="flex items-center">
+                            <svg class="h-5 w-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span class="ml-3 text-gray-700">Update profile</span>
+                        </li>
+                    </ul>
+                    <br>
+                    {%if request.user.is_authenticated%}
+                    <a href="" class="mt-8 w-full px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                        Get Started
+                    </a>
+
+                    {%else%}
+                    <a href="#" class="mt-8 w-full px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                        Get Started
+                    </a>
+                    {%endif%}
+                </div>
+            </div>
+
+            <!-- 6 Month Plan -->
+            <div class="bg-white rounded-lg shadow-lg overflow-hidden transition-all duration-300 hover:shadow-xl hover:transform hover:-translate-y-1">
+                 <form action="{%url 'users:proccessing_payments'%}" method="post"> 
+                    {%csrf_token%}
+                <div class="px-6 py-8">
+                    <div class="flex items-center justify-between"><input type="hidden" name="amount" value="{{subj2.amount}}">
+                        <input type="hidden" name="typ" value="1">
+                        <input type="hidden" name="sub_day" value="{{subj2.sub_day}}">
+                        <h3 class="text-2xl font-bold text-gray-900">6 Months</h3>
+                        <span class="px-3 py-1 text-sm font-semibold text-green-800 bg-green-100 rounded-full">Best Value</span>
+                    </div>
+                    <div class="mt-4">
+                        <span class="text-4xl font-extrabold text-gray-900">{%widthratio subj2.amount subj2.month 1%} ETB</span>
+                        <span class="text-base font-medium text-gray-500">/month</span>
+                    </div>
+                    <p class="mt-4 text-gray-500">Billed as {{subj2.amount}} ETB every 6 months</p>
+                    <ul class="mt-6 space-y-3">
+                        <li class="flex items-center">
+                            <svg class="h-5 w-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span class="ml-3 text-gray-700">•  Unlimited Job access </span>
+                        </li>
+                        <li class="flex items-center">
+                            <svg class="h-5 w-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span class="ml-3 text-gray-700">•  Email alerts</span>
+                        </li>
+                        <li class="flex items-center">
+                            <svg class="h-5 w-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span class="ml-3 text-gray-700">•  Telegram alert</span>
+                        </li>
+                        <li class="flex items-center">
+                            <svg class="h-5 w-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span class="ml-3 text-gray-700">•  SMS alert </span>
+                        </li>
+                        <li class="flex items-center">
+                            <svg class="h-5 w-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span class="ml-3 text-gray-700">Priority support</span>
+                        </li>
+                    </ul>
+                    <br>
+                    
+                    <button type="submit" class="mt-8 w-full px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                        Get Started
+                    </button>
+                </div>
+            </form>
+            </div>
+
+            <!-- 1 Year Plan -->
+            <div class="bg-white rounded-lg shadow-lg overflow-hidden transition-all duration-300 hover:shadow-xl hover:transform hover:-translate-y-1">
+                 <form action="{%url 'users:proccessing_payments'%}" method="post"> 
+                    {%csrf_token%}
+                <div class="px-6 py-8">
+                    <div class=" items-center justify-between"><input type="hidden" name="amount" value="{{subj3.amount}}">
+                        <input type="hidden" name="typ" value="1">
+                        <input type="hidden" name="sub_day" value="{{subj3.sub_day}}">
+                    <h3 class="text-2xl font-bold text-gray-900">1 Year</h3>
+                    <div class="mt-4">
+                        <span class="text-4xl font-extrabold text-gray-900">{%widthratio subj3.amount subj3.month 1%} ETB</span>
+                        <span class="text-base font-medium text-gray-500">/month</span>
+                    </div>
+                    <p class="mt-4 text-gray-500">Billed as {{subj3.amount}} ETB annually</p>
+                    <ul class="mt-6 space-y-3">
+                        <li class="flex items-center">
+                            <svg class="h-5 w-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span class="ml-3 text-gray-700">Unlimited email</span>
+                        </li>
+                        <li class="flex items-center">
+                            <svg class="h-5 w-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span class="ml-3 text-gray-700">Unlimited SMS Notification</span>
+                        </li>
+                        <li class="flex items-center">
+                            <svg class="h-5 w-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span class="ml-3 text-gray-700">Unlimited job applications</span>
+                        </li>
+                        <li class="flex items-center">
+                            <svg class="h-5 w-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span class="ml-3 text-gray-700">Upload upTo 5 CV</span>
+                        </li>
+                        <li class="flex items-center">
+                            <svg class="h-5 w-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span class="ml-3 text-gray-700">Dedicated account manager</span>
+                        </li>
+                        <li class="flex items-center">
+                            <svg class="h-5 w-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span class="ml-3 text-gray-700">24/7 priority support</span>
+                        </li>
+                    </ul>
+                    <br>
+                 
+                   <button type="submit" class="mt-8 w-full px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                        Get Started
+                    </button>
+                </div>
+                
+            </div>
+       
+        </div> 
+                    
+               
+             </div>
+         </form>
+     </div></div>
+             <div class="lg:w-3/4" style="display:none;" id="editmy">
+                <div class=" justify-between items-center mb-6">
+                   <h2 class="text-xl font-bold text-gray-800">edit profile</h2>  
+                    <form action="" method="post">
+                   {%csrf_token%}  
+                   {%for field in profileForm%}
+                       <label class="block text-gray-700 mb-1">{{field.label}}</label>
+                       {%render_field field class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder=field.label%}
+                       {%endfor%}
+                       <button class="btn  px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition">Add now</button>
+                   </form>
+                    
+                </div>
+             </div>
+              <div class="lg:w-3/4" style="display:none;" id="notification">
+                <div class=" justify-between items-center mb-6">
+                   <h2 class="text-xl font-bold text-gray-800">All Notification</h2>
+                   <div>
+                       <table class="min-w-full divide-y divide-gray-200">
+                        <thead>
+                            <th>#</th>
+                            <th>Notification</th>
+                            <th>Date</th>
+                        </thead>
+                        <tbody>
+                            {%for notf in notf%}
+                            <tr>
+                                <td>{{forloop.counter}}</td>
+                                <td>{{notf.title}}</td>
+                                <td>{{notf.date|date:"SHORT_DATE_FORMAT"}}</td>
+                            </tr>
+                            {%endfor%}
+                        </tbody>
+                           
+                       </table>
+                   </div> 
+
+                    
+                </div>
+             </div>
+             <div class="lg:w-3/4" style="display:none;" id="edu">
+                <div class=" justify-between items-center mb-6">
+                   <h2 class="text-xl font-bold text-gray-800">Add Your Education Background </h2> 
+                
+                   <form action="{%url 'job:addEducation'%}" method="post">
+                    {%csrf_token%}
+                       {%for field in educationForm%}
+                       <label class="block text-gray-700 mb-1">{{field.label}}</label>
+                       {%render_field field class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder=field.label%}
+                       {%endfor%}
+                       <button class="btn  px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition">add Now</button>
+                   </form>
+                    
+                </div>
+             </div>
+            <!-- Main Profile Content -->
+            <div class="lg:w-3/4" style="display:block" id="profile">
+
+
+
+                <!-- Profile Overview -->
+                <div class="bg-white p-6 rounded-xl shadow-md mb-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-xl font-bold text-gray-800">Profile Overview</h2>
+                        <button class="px-4 py-2 border border-indigo-600 text-indigo-600 rounded-md hover:bg-indigo-50 transition" id="editprofile">
+                            <i class="fas fa-pencil-alt mr-1"></i> Edit Profile
+                        </button>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-800 mb-2">Personal Information</h3>
+                            <div class="space-y-3">
+                                <div>
+                                    <p class="text-gray-500 text-sm">Full Name</p>
+                                    <p class="text-gray-800">{{profile.fname}} {{profile.lname}}</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-500 text-sm">Email</p>
+                                    <p class="text-gray-800">{{profile.email}} </p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-500 text-sm">Phone</p>
+                                    <p class="text-gray-800">{{profile.phone}}</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-500 text-sm">Location</p>
+                                    <p class="text-gray-800">{{profile.adreess}}</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-800 mb-2">Professional Information</h3>
+                            <div class="space-y-3">
+                                <div>
+                                    <p class="text-gray-500 text-sm">Current Position</p>
+                                    <p class="text-gray-800">{{profile.current_position}}</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-500 text-sm">Experience</p>
+                                    <p class="text-gray-800">{{profile.experience}}</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-500 text-sm">Education</p>
+                                    <p class="text-gray-800">{{profile.education}}</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-500 text-sm">Availability</p>
+                                    <p class="text-gray-800">{{profile.availability}}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-800 mb-2">Skills</h3>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 bg-indigo-100 text-indigo-800 rounded-full">JavaScript</span>
+                            <span class="px-3 py-1 bg-indigo-100 text-indigo-800 rounded-full">React</span>
+                            <span class="px-3 py-1 bg-indigo-100 text-indigo-800 rounded-full">TypeScript</span>
+                            <span class="px-3 py-1 bg-indigo-100 text-indigo-800 rounded-full">HTML/CSS</span>
+                            <span class="px-3 py-1 bg-indigo-100 text-indigo-800 rounded-full">Redux</span>
+                            <span class="px-3 py-1 bg-indigo-100 text-indigo-800 rounded-full">Node.js</span>
+                            <span class="px-3 py-1 bg-indigo-100 text-indigo-800 rounded-full">UI/UX</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Work Experience -->
+                <div class="bg-white p-6 rounded-xl shadow-md mb-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-xl font-bold text-gray-800">Work Experience</h2>
+                        <button class="px-4 py-2 border border-indigo-600 text-indigo-600 rounded-md hover:bg-indigo-50 transition" id="expriance">
+                            <i class="fas fa-plus mr-1"></i> Add Experience
+                        </button>
+                    </div>
+                    
+                    <div class="space-y-6">
+                        <!-- Experience 1 -->
+                        
+                        {%for exp in expriance%}
+                        <div class="border-b pb-6 last:border-b-0 last:pb-0">
+                            <div class="flex justify-between">
+                                <h3 class="text-lg font-semibold text-gray-800">{{exp.job_title}}</h3>
+                                <div class="flex space-x-2">
+                                    <button class="text-indigo-600 hover:text-indigo-800">
+                                        <i class="fas fa-pencil-alt"></i>
+                                    </button>
+                                    <button class="text-red-600 hover:text-red-800">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <p class="text-gray-600 mb-2">{{exp.comp_name}} • Full-time</p>
+                            <p class="text-gray-500 text-sm mb-3">{{exp.start_date|date:"SHORT_DATE_FORMAT"}} - Present • {{exp.end_date|date:"SHORT_DATE_FORMAT"}}</p>
+                            <p class="text-gray-700">
+                                {{exp.detail}}
+                            </p>
+                        </div>
+                        {%endfor%}
+                        
+                        
+                    </div>
+                </div>
+                
+                <!-- Education -->
+                <div class="bg-white p-6 rounded-xl shadow-md mb-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-xl font-bold text-gray-800">Education</h2>
+                        <button class="px-4 py-2 border border-indigo-600 text-indigo-600 rounded-md hover:bg-indigo-50 transition" id="education">
+                            <i class="fas fa-plus mr-1"></i> Add Education
+                        </button>
+                    </div>
+                    
+                    <div class="space-y-6">
+                        <!-- Education 1 -->
+                        {%for edu in education%}
+                        <div class="border-b pb-6 last:border-b-0 last:pb-0">
+                            <div class="flex justify-between">
+                                <h3 class="text-lg font-semibold text-gray-800">{{edu.school}}</h3>
+                                <div class="flex space-x-2">
+                                    <button class="text-indigo-600 hover:text-indigo-800">
+                                        <i class="fas fa-pencil-alt"></i>
+                                    </button>
+                                    <button class="text-red-600 hover:text-red-800">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <p class="text-gray-600 mb-2">{{edu.level}}</p>
+                            <p class="text-gray-500 text-sm">{{edu.year_graduate|date:"Y"}}</p>
+                        </div>
+                        {%endfor%}
+                        
+                        <!-- Education 2 -->
+                        
+                           
+                    </div>
+                </div>
+                
+                <!-- Recent Applications -->
+                <div class="bg-white p-6 rounded-xl shadow-md">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-xl font-bold text-gray-800">Recent Applications</h2>
+                        <a href="#" class="text-indigo-600 hover:text-indigo-800 font-medium">View All</a>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200" style="display:none;">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Job Title</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Company</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Applied On</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                <!-- Application 1 -->
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="font-medium text-gray-900">Senior React Developer</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-gray-600">abiastech Inc.</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-gray-600">Oct 12, 2023</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">In Review</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        <a href="#" class="text-indigo-600 hover:text-indigo-900">View</a>
+                                    </td>
+                                </tr>
+                                
+                                <!-- Application 2 -->
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="font-medium text-gray-900">UI/UX Designer</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-gray-600">Creativesquid</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-gray-600">Oct 5, 2023</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">Interview</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        <a href="#" class="text-indigo-600 hover:text-indigo-900">View</a>
+                                    </td>
+                                </tr>
+                                
+                                <!-- Application 3 -->
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="font-medium text-gray-900">Full Stack Engineer</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-gray-600">Devgemo</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-gray-600">Sep 28, 2023</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">Rejected</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        <a href="#" class="text-indigo-600 hover:text-indigo-900">View</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+               
+            </div>
+        </div>
+    </div>
+</main>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+
+        const sidebar = document.getElementById('sidebar');
+        const searchTrigger = document.getElementById('search-trigger');
+        var innerwidth=window.innerWidth;
+        
+        if(innerwidth>=700){
+            
+           sidebar.classList.add('active'); 
+        }
+        const closeBtn = document.getElementById('close-btn');
+        //const overlay = document.getElementById('overlay');
+        const content = document.getElementById('content');
+
+        // Toggle sidebar when search trigger is clicked
+        searchTrigger.addEventListener('click', () => {
+            sidebar.classList.add('active');
+            //overlay.classList.add('active');
+        });
+
+        // Close sidebar when close button is clicked
+        closeBtn.addEventListener('click', () => {
+            sidebar.classList.remove('active');
+            //overlay.classList.remove('active');
+        });
+
+        // Close sidebar when clicking outside
+        overlay.addEventListener('click', () => {
+            sidebar.classList.remove('active');
+            //overlay.classList.remove('active');
+        });
+                });
+    </script>
+    <script type="text/javascript">
+    var nt=document.getElementById('nt')
+    var ov=document.getElementById('ov')
+    var ma=document.getElementById('ma')
+    var mr=document.getElementById('mr')
+    var sj=document.getElementById('sj')
+    var mag=document.getElementById('mag')
+    var exp=document.getElementById('expriance')
+    var edu=document.getElementById('edu')
+    var account=document.getElementById("accountd")
+    var acd=document.getElementById("acd")
+    var editprofile=document.getElementById('editmy')
+    var notification=document.getElementById('notification')
+    var myapplication=document.getElementById('myapplication')
+    var myresume=document.getElementById('myresume')
+    var savedjob=document.getElementById('savedjob')
+    var profile=document.getElementById('profile')
+    var myagency=document.getElementById('myagancy')
+    var editmy=document.getElementById('editprofile')
+    var education=document.getElementById('education')
+
+    var ex=document.getElementById('exp')
+    account.addEventListener('click',function(){
+        acd.style.display="block"
+         myagency.style.display="none"
+        notification.style.display="none"
+        profile.style.display="none"
+        myapplication.style.display="none"
+        myresume.style.display="none"
+        savedjob.style.display="none"
+        editprofile.style.display="none"
+        ex.style.display="none"
+        edu.style.display="none"
+    })
+    education.addEventListener('click',function(){
+
+        edu.style.display="block"
+        ex.style.display="none"
+         myagency.style.display="none"
+        notification.style.display="none"
+        profile.style.display="none"
+        myapplication.style.display="none"
+        myresume.style.display="none"
+        savedjob.style.display="none"
+        editprofile.style.display="none"
+        acd.style.display="none"
+    })
+    exp.addEventListener('click',function(){
+        ex.style.display="block"
+         myagency.style.display="none"
+        notification.style.display="none"
+        profile.style.display="none"
+        myapplication.style.display="none"
+        myresume.style.display="none"
+        savedjob.style.display="none"
+        editprofile.style.display="none"
+        edu.style.display="none"
+        acd.style.display="none"
+    })
+    editmy.addEventListener('click',function(){
+        editprofile.style.display="block"
+      myagency.style.display="none"
+        notification.style.display="none"
+        profile.style.display="none"
+        myapplication.style.display="none"
+        myresume.style.display="none"
+        savedjob.style.display="none"
+        ex.style.display="none"  
+        edu.style.display="none"
+        acd.style.display="none"
+    })
+    mag.addEventListener('click',function() {
+        myagency.style.display="block"
+        notification.style.display="none"
+        profile.style.display="none"
+        myapplication.style.display="none"
+        myresume.style.display="none"
+        savedjob.style.display="none"
+        editprofile.style.display="none"
+        ex.style.display="none"
+        edu.style.display="none"
+        acd.style.display="none"
+    })
+    nt.addEventListener('click',function() {
+        notification.style.display="block"
+        profile.style.display="none"
+        myapplication.style.display="none"
+        myresume.style.display="none"
+        savedjob.style.display="none"
+        myagency.style.display="none"
+        editprofile.style.display="none"
+        ex.style.display="none"
+        edu.style.display="none"
+    acd.style.display="none"
+    })
+    ov.addEventListener('click',function() {
+        myagency.style.display="none"
+
+        notification.style.display="none"
+        profile.style.display="block"
+        myapplication.style.display="none"
+        myresume.style.display="none"
+        savedjob.style.display="none"
+        editprofile.style.display="none"
+        ex.style.display="none"
+        edu.style.display="none"
+        acd.style.display="none"
+    })
+    ma.addEventListener('click',function() {
+        myagency.style.display="none"
+        notification.style.display="none"
+        profile.style.display="none"
+        myapplication.style.display="block"
+        myresume.style.display="none"
+        savedjob.style.display="none"
+        editprofile.style.display="none"
+        ex.style.display="none"
+        edu.style.display="none"
+        acd.style.display="none"
+    })
+    mr.addEventListener('click',function() {
+        myagency.style.display="none"
+        notification.style.display="none"
+        profile.style.display="none"
+        myapplication.style.display="none"
+        myresume.style.display="block"
+        savedjob.style.display="none"
+        editprofile.style.display="none"
+        ex.style.display="none"
+        edu.style.display="none"
+        acd.style.display="none"
+    })
+    sj.addEventListener('click',function() {
+        myagency.style.display="none"
+        notification.style.display="none"
+        profile.style.display="none"
+        myapplication.style.display="none"
+        myresume.style.display="none"
+        savedjob.style.display="block"
+        editprofile.style.display="none"
+        ex.style.display="none"
+        edu.style.display="none"
+        acd.style.display="none"
+    })
+    
+</script>
+    {%block js%}
+    <script src="{%static 'js/main.js'%}"></script>
+{%endblock%}
+</body>
+</html>

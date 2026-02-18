@@ -1,0 +1,394 @@
+{%extends 'job/base.html'%}
+{%block content%}
+
+<style type="text/css">
+    .btn{
+        cursor:pointer ;
+
+
+    }
+</style>
+<!-- Insert after header -->
+<main class="py-12 bg-gray-50 min-h-screen">
+    <div class="container mx-auto px-4">
+        <div class="max-w-2xl mx-auto bg-white rounded-xl shadow-md overflow-hidden">
+            <div class="md:flex">
+                <!-- Registration Form -->
+                <div class="p-8 w-full">
+                    <div class="text-center mb-8">
+                        <h1 class="text-2xl font-bold text-gray-800">Create Your Account</h1>
+                        <p class="text-gray-600">Join thousands of professionals finding opportunities</p>
+                    </div>
+                    
+                    <!-- Registration Steps -->
+                    <div class="mb-8">
+                        <div class="flex items-center">
+                            <div class="flex items-center text-indigo-600 relative">
+                                <div class="rounded-full transition duration-500 ease-in-out h-8 w-8 py-1 border-2 border-indigo-600 flex items-center justify-center">
+                                    1
+                                </div>
+                                <div class="absolute top-0 -ml-10 text-center mt-10 w-32 text-xs font-medium text-indigo-600">Personal Info</div>
+                            </div>
+                            <div class="flex-auto border-t-2 transition duration-500 ease-in-out border-gray-300"></div>
+                            <div class="flex items-center text-gray-500 relative">
+                                <div class="rounded-full transition duration-500 ease-in-out h-8 w-8 py-1 border-2 border-gray-300 flex items-center justify-center">
+                                    2
+                                </div>
+                                <div class="absolute top-0 -ml-10 text-center mt-10 w-32 text-xs font-medium text-gray-500">Professional Info</div>
+                            </div>
+                            <div class="flex-auto border-t-2 transition duration-500 ease-in-out border-gray-300"></div>
+                            <div class="flex items-center text-gray-500 relative">
+                                <div class="rounded-full transition duration-500 ease-in-out h-8 w-8 py-1 border-2 border-gray-300 flex items-center justify-center">
+                                    3
+                                </div>
+                                <div class="absolute top-0 -ml-10 text-center mt-10 w-32 text-xs font-medium text-gray-500">Account Setup</div>
+                            </div>
+                        </div>
+                    </div>
+                    <form class="space-y-6" action="" method="post" enctype="multipart/form-data" id="form">
+                        {%csrf_token%}
+                        {%if messages%}
+                        {%for message in messages%}
+                        <span class="w-full text-center text-red-400">{{message}}</span>
+                        {%endfor%}
+                        {%endif%}
+                    <!-- Step 1: Personal Information -->
+                    <div id="step-1" class="step-content">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-gray-700 mb-1" id="fn">First Name</label>
+                                    <input type="text" name="lname" class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"placeholder="first name" id="fname" required>
+                                    <span class="text-red-500" id="fn"></span>
+                                </div>
+                                <div>
+                                    <label class="block text-gray-700 mb-1" id="ln">Last Name</label>
+                                    <input type="text" name="fname" id="lname"class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="last name" required>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 mb-1" id="em">Email Address</label>
+                                <input type="email" id="email" name="email" class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="your@email.com" required>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 mb-1" id="pn">Phone Number</label>
+                                <input type="tel" id="phone" name="phone" class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="09(___) ____" required>
+                                <span class="text-red-500" id="pnhelp"></span>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 mb-1">What you Loking For</label>
+                                <select  class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" name="type" id="typed">
+                                    <option value="2">Choose one ....</option>
+                                    <option value="1" >Tender(ጨርታ)</option>
+                                    <option value="2">Job(ሲራ)</option>
+                                    
+                                </select>
+                               <input type="hidden" name="plan" value="0" id="plan" >
+                            </div>
+                            <div class="flex justify-end">
+                                <span  onclick="nextStep(2)" class="btn  px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition">Next</span>
+                            </div>
+                       
+                    </div>
+                    
+                    <!-- Step 2: Professional Information -->
+                    <div id="step-2" class="step-content hidden">
+                        
+                            <div class="">
+                                <label class="block text-gray-700 mb-1">Profession/Title</label>
+                                <input type="text" name="title" class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="e.g. Software Developer">
+                            </div>
+                            <div class="hidden">
+                                <label class="block text-gray-700 mb-1">Departiments</label>
+                                <select name="industry" class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <option value="">Select departiments</option>
+                                    <option value="tech">Technology</option>
+                                    <option value="finance">Finance</option>
+                                    <option value="healthcare">Healthcare</option>
+                                    <option value="education">Education</option>
+                                    <option value="construction">Construction</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="hidden block text-gray-700 mb-1">Skills (Select up to 5)</label>
+                                <div class="hidden flex flex-wrap gap-2 mb-3">
+                                    <span class="skill-tag"><input type="hidden" value="JavaScript" id="skill-tag" />JavaScript <button type="button" class="ml-1 text-gray-400 hover:text-gray-600">×</button></span>
+                                    <span class="skill-tag"><input type="hidden" value="React" id="skill-tag" />React <button type="button" class="ml-1 text-gray-400 hover:text-gray-600">×</button></span>
+                                    <span class="skill-tag"><input type="hidden" value="UI/UX" id="skill-tag" />UI/UX <button type="button" class="ml-1 text-gray-400 hover:text-gray-600">×</button></span>
+                                <input type="hidden" value="" id="user_skill" name="user_skill" />
+                                </div>
+                                <div class="relative">
+                                    <input type="text" id="skill-input" name="skill" class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 hidden" placeholder="Add skill">
+                                    <div id="skill-suggestions" class="absolute z-10 w-full mt-1 bg-white border rounded-lg shadow-lg hidden">
+                                        <div class="p-2 hover:bg-gray-100 cursor-pointer">HTML</div>
+                                        <div class="p-2 hover:bg-gray-100 cursor-pointer">CSS</div>
+                                        <div class="p-2 hover:bg-gray-100 cursor-pointer">Node.js</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 mb-1" style="display:none">Upload Resume (Optional)</label>
+                                <div class="flex items-center justify-center w-full" style="display:none">
+                                    <label class="flex flex-col w-full border-2 border-dashed rounded-lg cursor-pointer hover:bg-gray-50">
+                                        <div class="flex flex-col items-center justify-center pt-5 pb-6 px-4" style="display:none;">
+                                            <i class="fas fa-cloud-upload-alt text-3xl text-gray-400 mb-2"></i>
+                                            <p class="text-sm text-gray-500">Click to upload or drag and drop</p>
+                                            <p class="text-xs text-gray-500">PDF, DOC, DOCX (Max. 5MB)</p>
+                                        </div>
+                                        <input type="file" class="hidden" name="filed" />
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="flex justify-between">
+                                <span  onclick="prevStep(1)" class="btn px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition">Back</span>
+                                <span  onclick="nextStep(3)" class="btn px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition" id="nxt">Next</span>
+                            </div>
+                        
+                    </div>
+                    
+                    <!-- Step 3: Account Setup -->
+                    <div id="step-3" class="step-content hidden">
+                     
+                            <div>
+                                <label class="block text-gray-700 mb-1">Create Password</label>
+                                <input type="password" name="password"class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <div class="mt-2 text-xs text-gray-500 hidden">
+                                    <p class="flex items-center"><i class="fas fa-check-circle text-green-500 mr-1"></i> At least 8 characters</p>
+                                    <p class="flex items-center"><i class="fas fa-check-circle text-green-500 mr-1"></i> Contains a number</p>
+                                    <p class="flex items-center"><i class="fas fa-times-circle text-red-500 mr-1"></i> Contains a special character</p>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 mb-1">Confirm Password</label>
+                                <input type="password" name="password1" class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 mb-1">Promotion code(Optional)</label>
+                                <input type="text" name="promo" class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Enter code here">
+                            </div>
+                            <div class="flex items-center">
+                                <input type="checkbox" id="terms" class="rounded text-indigo-600 focus:ring-indigo-500">
+                                <label for="terms" class="ml-2 text-gray-700">I agree to the <a href="#" class="text-indigo-600 hover:text-indigo-800">Terms of Service</a> and <a href="#" class="text-indigo-600 hover:text-indigo-800">Privacy Policy</a></label>
+                            </div>
+                            <div class="flex justify-between">
+                                <span onclick="prevStep(2)" class="btn px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition">Back</span>
+                                <button type="submit" class="px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition">Create Account</button>
+                            </div>
+                            
+                       
+                    </div>
+                    <div>
+                                 <p class="text-indigo-200">Already have an account?</p>
+                            <a href="{%url 'job:login_user'%}" class=" btn btn-outline-primary">Sign In</a>
+                            </div>
+                </div>
+            </form>
+                
+                <!-- Registration Benefits -->
+                <div class="hidden md:block md:w-1/3 bg-indigo-600 text-white p-8">
+                    <div class="h-full flex flex-col justify-center">
+                        <h2 class="text-xl font-bold mb-6">Why Join JobTender?</h2>
+                        <ul class="space-y-4">
+                            <li class="flex items-start">
+                                <i class="fas fa-check-circle mt-1 mr-3"></i>
+                                <span>Access thousands of jobs and tenders</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check-circle mt-1 mr-3"></i>
+                                <span>Get matched with relevant opportunities</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check-circle mt-1 mr-3"></i>
+                                <span>Receive alerts for new postings</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check-circle mt-1 mr-3"></i>
+                                <span>Connect with top employers</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check-circle mt-1 mr-3"></i>
+                                <span>Manage applications in one place</span>
+                            </li>
+                        </ul>
+                        <div class="mt-8 pt-6 border-t border-indigo-400">
+                            <p class="text-indigo-200">Already have an account?</p>
+                            <a href="{%url 'job:login_user'%}" class="inline-block mt-2 px-4 py-2 border border-white rounded-md hover:bg-white hover:text-indigo-600 transition">Sign In</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+ <script>
+          var pn=document.getElementById('phone');
+          var pnhelp=document.getElementById('pnhelp')
+          pn.addEventListener('keyup',()=>{
+            var phone=pn.value;
+            pn.value= phone.replace(/^0+(?=\d)/, '');
+            var ph=document.getElementById('pn');
+            if(phone.length>=10){
+                pnhelp.innerHTML=="Phone Number must be 0964548736"
+                pn.style.color="red"
+            }else{
+               pnhelp.innerHTML==""
+                pn.style.color="black"  
+            }
+          })
+        </script>
+<script>
+    // Multi-step form functionality
+    function nextStep(next) {
+        var typ=document.getElementById('typed').value
+        var fname=document.getElementById('fname').value;
+        var lname=document.getElementById('lname').value;
+        var email=document.getElementById('email').value;
+        var phone=document.getElementById('phone').value;
+         var fn=document.getElementById('fn');
+        var ln=document.getElementById('ln');
+        var em=document.getElementById('em');
+        var ph=document.getElementById('pn');
+        var pnhelp=document.getElementById('pnhelp')
+        localStorage.setItem("phone",phone)
+        if(typ==1){
+            next+=1
+if(fname == ""||lname==""||email=="" ||phone==""||phone.length >=10){
+                localStorage.setItem("phone",phone)
+                
+if (fname==""){
+                fn.style.color="red"
+            }
+            if (lname==""){
+                ln.style.color="red"
+            }
+            if (email==""){
+                em.style.color="red"
+            }
+            if (phone==""){
+                ph.style.color="red"
+            }if(phone.length>=10){
+                pnhelp.innerHTML=="Phone Number must be 0964548736"
+            }
+        }else{
+            localStorage.setItem("phone",phone)
+        document.querySelectorAll('.step-content').forEach(step => {
+            step.classList.add('hidden');
+        });
+                  
+          document.getElementById(`step-${next}`).classList.remove('hidden');  
+        }
+        
+        
+        // Update step indicators
+        document.querySelectorAll('[class*="border-indigo-600"]').forEach(el => {
+            el.classList.remove('border-indigo-600', 'text-indigo-600');
+            el.classList.add('border-gray-300', 'text-gray-500');
+        });
+         }else{
+             if(fname == ""||lname==""||email=="" ||phone==""||phone.length >=10){
+                localStorage.setItem("phone",phone)
+                
+if (fname==""){
+                fn.style.color="red"
+            }
+            if (lname==""){
+                ln.style.color="red"
+            }
+            if (email==""){
+                em.style.color="red"
+            }
+            if (phone==""){
+                ph.style.color="red"
+            }if(phone.length>=10){
+                pnhelp.innerHTML=="Phone Number must be 0964548736"
+            }
+        }else{
+            localStorage.setItem("phone",phone)
+document.querySelectorAll('.step-content').forEach(step => {
+
+            step.classList.add('hidden');
+            console.log("fname is hideen")
+        });
+}
+           if (fname == ""||lname==""||email=="" ||phone==""||phone.length >=10){
+            localStorage.setItem("phone",phone)
+          
+            if (fname==""){
+                fn.style.color="red"
+            }
+            if (lname==""){
+                ln.style.color="red"
+            }
+            if (email==""){
+                em.style.color="red"
+            }
+            if (phone==""){
+                ph.style.color="red"
+            }if(phone.length>=10){
+                pnhelp.innerHTML=="Phone Number must be 0964548736"
+            }
+
+           }else{
+            document.getElementById(`step-${next}`).classList.remove('hidden');
+            localStorage.setItem("phone",phone)
+           }     
+        
+        
+        // Update step indicators
+        document.querySelectorAll('[class*="border-indigo-600"]').forEach(el => {
+            el.classList.remove('border-indigo-600', 'text-indigo-600');
+            el.classList.add('border-gray-300', 'text-gray-500');
+        }); 
+            }
+
+
+        for (let i = 1; i <= next; i++) {
+            
+ const stepEl = document.querySelector(`.flex.items-center:nth-child(${i}) div:first-child`);
+            stepEl.classList.remove('border-gray-300', 'text-gray-500');
+            stepEl.classList.add('border-indigo-600', 'text-indigo-600');
+           
+           
+        }
+    }
+    
+    function prevStep(prev) {
+        nextStep(prev);
+    }
+    
+    // Skill tags functionality
+    var user_skill=[]
+    document.getElementById('skill-input').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            const skill = this.value.trim();
+            if (skill) {
+                // Add skill tag
+                const tagsContainer = document.querySelector('.flex.flex-wrap.gap-2.mb-3');
+                const tag = document.createElement('span');
+                tag.className = 'skill-tag';
+                tag.innerHTML = `${skill} <button type="button" class="ml-1 text-gray-400 hover:text-gray-600">×</button>`;
+                var inp=document.createElement("input");
+                inp.id="skill-tag";
+                inp.value=skill;
+                tag.appendChild(inp)
+                tagsContainer.appendChild(tag);
+                this.value = '';
+                var allskill=document.querySelectorAll('#skill-tag')
+                for (var i = allskill.length - 1; i >= 0; i--) {
+                    var dat=allskill[i].value
+                    user_skill.push(dat)
+                      
+                }
+              
+                // Add remove functionality
+                tag.querySelector('button').addEventListener('click', function() {
+                    tag.remove();
+                });
+            }
+        }
+        document.getElementById('user_skill').value=user_skill
+        
+
+    });
+</script>
+{%endblock%}

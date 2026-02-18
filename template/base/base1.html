@@ -1,0 +1,91 @@
+{%load static%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{%static 'css/css/styles.css'%}">
+    <link href="{%static 'tmp/assets/vendors/bootstrap/dist/css/bootstrap.min.css'%}" rel="stylesheet" />
+    <link href="{%static 'tmp/assets/vendors/font-awesome/css/font-awesome.min.css'%}" rel="stylesheet" />
+    <link href="{%static 'tmp/assets/vendors/themify-icons/css/themify-icons.css'%}" rel="stylesheet" />
+    <!-- PLUGINS STYLES-->
+    <link rel="stylesheet" href="{%static 'assets/vendors/mdi/css/materialdesignicons.min.css'%}">
+    <link href="{%static 'tmp/assets/vendors/jvectormap/jquery-jvectormap-2.0.3.css'%}" rel="stylesheet" />
+    <!-- THEME STYLES-->
+    <link href="{%static 'tmp/assets/css/main.min.css'%}" rel="stylesheet" />
+</head>
+<body class="bg-gray-100 font-sans">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <div class="hidden md:flex md:flex-shrink-0">
+            <div class="flex flex-col w-64 h-100  bg-dark text-white" >
+                <div class="flex items-center justify-center h-16 px-4 bg-indigo-900">
+                    <span class="text-xl font-bold">AdminPanel</span>
+                </div>
+                <div class="flex flex-col flex-grow px-4 py-4  overflow-y-auto">
+                    <div class="space-y-1">
+                        <a href="{%url 'base:dashboard'%}" class="flex items-center px-2 py-2 text-sm font-medium rounded-md  text-white group">
+                            <i class="fas fa-tachometer-alt mr-3"></i>
+                            Dashboard
+                        </a>
+                        <a href="{%url 'base:manage_conpany'%}" class="flex items-center px-2 py-2 text-sm font-medium rounded-md hover:bg-indigo-700 hover:text-white group">
+                            <i class="fas fa-file-contract mr-3"></i>
+                            Manage Conpany
+                        </a>
+                        <a href="{%url 'base:manage_catagory'%}" class="flex items-center px-2 py-2 text-sm font-medium rounded-md hover:bg-indigo-700 hover:text-white group">
+                            <i class="fas fa-briefcase mr-3"></i>
+                            Job Catagory
+                        </a>
+                        <a href="{%url 'base:manage_jobs'%}" class="flex items-center px-2 py-2 text-sm font-medium rounded-md hover:bg-indigo-700 hover:text-white group">
+                            <i class="fas fa-briefcase mr-3"></i>
+                            Job Management
+                        </a>
+                        <a href="{%url 'base:bid_catagory'%}" class="flex items-center px-2 py-2 text-sm font-medium rounded-md hover:bg-indigo-700 hover:text-white group">
+                            <i class="fas fa-file-contract mr-3"></i>
+                            Tender Catagory
+                        </a>
+                        <a href="{%url 'base:tender_post'%}" class="flex items-center px-2 py-2 text-sm font-medium rounded-md hover:bg-indigo-700 hover:text-white group">
+                            <i class="fas fa-file-contract mr-3"></i>
+                            Tender Management
+                        </a>
+                        <a href="{%url 'base:user_management'%}" class="flex items-center px-2 py-2 text-sm font-medium rounded-md hover:bg-indigo-700 hover:text-white group">
+                            <i class="fas fa-users mr-3"></i>
+                            User Management
+                        </a>
+                        <a href="{%url 'base:user_management'%}" class="flex items-center px-2 py-2 text-sm font-medium rounded-md hover:bg-indigo-700 hover:text-white group">
+                            <i class="fas fa-building mr-3"></i>
+                            Agent Management
+                        </a>
+                        <a href="{%url 'base:manage_payements'%}" class="flex items-center px-2 py-2 text-sm font-medium rounded-md hover:bg-indigo-700 hover:text-white group">
+                            <i class="fas fa-money mr-3"></i>
+                            Payments
+                        </a>
+                        <a href="{%url 'base:manage_location'%}" class="flex items-center px-2 py-2 text-sm font-medium rounded-md hover:bg-indigo-700 hover:text-white group">
+                           <i class="fa-solid fa-location-dot mr-3"></i>
+                            Location 
+                        </a>
+                    </div>
+                </div>
+                <div class="p-4 border-t border-indigo-700">
+                    <div class="flex items-center">
+                        <img class="w-10 h-10 rounded-full" src="{%static 'img/admin-avatar.png'%}" alt="Admin profile">
+                        <div class="ml-3">
+                            <p class="text-sm font-medium">Admin User</p>
+                            <a href="#" class="text-xs font-medium text-indigo-200 hover:text-white">View profile</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+{%block content%}
+       
+{%endblock%}
+{%block js_content%}
+    <script src="{%static 'js/script.js'%}"></script>
+{%endblock%}
+
+</body>
+</html>

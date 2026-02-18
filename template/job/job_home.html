@@ -1,0 +1,979 @@
+{%extends 'job/base.html'%}
+{%load static%}
+{%block content%}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+    :root {
+        --primary: #0088cc;
+        --primary-dark: #0077b3;
+        --primary-light: #e6f4ff;
+        --secondary: #6c757d;
+        --success: #28a745;
+        --warning: #ffc107;
+        --danger: #dc3545;
+        --dark: #343a40;
+        --light: #f8f9fa;
+        --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        --border-radius: 16px;
+        --transition: all 0.3s ease;
+        --gradient: linear-gradient(135deg, #0088cc, #00a8e8);
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: #f8fafc;
+        color: #333;
+        line-height: 1.6;
+    }
+
+    .hero-section {
+        background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+        color: white;
+        padding: 3rem 0;
+        margin-bottom: 2rem;
+    }
+
+    .search-section {
+        background: white;
+        border-radius: var(--border-radius);
+        padding: 1.5rem;
+        box-shadow: var(--card-shadow);
+        margin-top: -2rem;
+        position: relative;
+        z-index: 10;
+    }
+
+    .filter-sidebar {
+        background: white;
+        border-radius: var(--border-radius);
+        padding: 1.5rem;
+        box-shadow: var(--card-shadow);
+        height: fit-content;
+        position: sticky;
+        top: 2rem;
+    }
+
+    .job-card {
+        background: white;
+        border-radius: var(--border-radius);
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: var(--card-shadow);
+        transition: var(--transition);
+        border-left: 4px solid transparent;
+    }
+
+    .job-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        border-left-color: var(--primary);
+    }
+
+    .job-card.premium {
+        border-left-color: #f59e0b;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .premium-badge {
+        position: absolute;
+        top: 0;
+        right: 0;
+        background: linear-gradient(45deg, #f59e0b, #fbbf24);
+        color: white;
+        padding: 0.25rem 1rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        border-bottom-left-radius: 8px;
+    }
+
+    .job-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #1e293b;
+        margin-bottom: 0.5rem;
+    }
+
+    .company-name {
+        color: var(--primary);
+        font-weight: 500;
+        margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .job-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--secondary);
+        font-size: 0.9rem;
+    }
+
+    .meta-item i {
+        width: 16px;
+        text-align: center;
+    }
+
+    .job-actions {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .btn-view {
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        font-weight: 500;
+        transition: var(--transition);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .btn-view:hover {
+        background: var(--primary-dark);
+        color: white;
+    }
+
+    .btn-secondary {
+        background: #f1f5f9;
+        color: #475569;
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        font-weight: 500;
+        transition: var(--transition);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .btn-secondary:hover {
+        background: #e2e8f0;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 0.25rem 0.75rem;
+        border-radius: 50px;
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+
+    .status-open {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .status-closed {
+        background: #fecaca;
+        color: #991b1b;
+    }
+
+    .filter-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .filter-title {
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+        color: #1e293b;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .checkbox-list {
+        max-height: 200px;
+        overflow-y: auto;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 0.75rem;
+    }
+
+    .checkbox-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+        padding: 0.25rem 0;
+    }
+
+    .results-header {
+        display: flex;
+        justify-content: between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .pagination {
+        display: flex;
+        justify-content: center;
+        margin-top: 2rem;
+    }
+
+    .page-link {
+        padding: 0.5rem 1rem;
+        margin: 0 0.25rem;
+        border-radius: 6px;
+        border: 1px solid #e2e8f0;
+        color: var(--primary);
+        font-weight: 500;
+        transition: var(--transition);
+    }
+
+    .page-link:hover {
+        background: var(--primary-light);
+        border-color: var(--primary);
+    }
+
+    .page-link.active {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+    }
+
+    .user-status-card {
+        background: white;
+        border-radius: var(--border-radius);
+        padding: 1.5rem;
+        box-shadow: var(--card-shadow);
+        margin-bottom: 1.5rem;
+    }
+
+    .mobile-filter-btn {
+        display: none;
+        width: 100%;
+        margin-bottom: 1rem;
+    }
+
+    @media (max-width: 768px) {
+        .mobile-filter-btn {
+            display: flex;
+        }
+        
+        .filter-sidebar {
+            position: fixed;
+            top: 0;
+            left: -100%;
+            width: 85%;
+            height: 100vh;
+            z-index: 1050;
+            overflow-y: auto;
+            transition: var(--transition);
+            border-radius: 0;
+        }
+        
+        .filter-sidebar.active {
+            left: 0;
+        }
+        
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1040;
+            display: none;
+        }
+        
+        .overlay.active {
+            display: block;
+        }
+        
+        .job-meta {
+            gap: 0.75rem;
+        }
+        
+        .job-actions {
+            gap: 0.5rem;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .hero-section {
+            padding: 2rem 0;
+        }
+        
+        .job-card {
+            padding: 1rem;
+        }
+        
+        .job-title {
+            font-size: 1.1rem;
+        }
+    }
+</style>
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-12 text-center">
+                <h1 class="display-5 fw-bold mb-3">Find Your Dream Job</h1>
+                <p class="lead mb-0">Browse and apply for the latest government and private jobs in Ethiopia</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <!-- User Status Card -->
+    {% if chapa %}
+    <div class="user-status-card">
+        <div class="d-flex align-items-center">
+            <div class="flex-shrink-0">
+                <div class="bg-success rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                    <i class="fas fa-crown text-white"></i>
+                </div>
+            </div>
+            <div class="flex-grow-1 ms-3">
+                <h5 class="mb-1">Premium Member</h5>
+                <p class="mb-0 text-muted">Active since {% for ch in chapa %}{{ ch.sub_day }}{% endfor %}</p>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="user-status-card">
+        <div class="d-flex align-items-center">
+            <div class="flex-shrink-0">
+                <div class="bg-warning rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                    <i class="fas fa-star text-white"></i>
+                </div>
+            </div>
+            <div class="flex-grow-1 ms-3">
+                <h5 class="mb-1">Upgrade to Premium</h5>
+                <p class="mb-2 text-muted">Get full access to all job details and premium listings</p>
+                <form action="{% url 'users:proccessing_payments' %}" method="post" class="d-inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="amount" value="{{ subj3.amount }}">
+                    <input type="hidden" name="sub_day" value="{{ subj3.sub_day }}">
+                    <input type="hidden" name="typ" value="1">
+                    <input type="hidden" name="email" value="{{ request.user.email }}">
+                    <button type="submit" class="btn btn-warning btn-sm fw-bold">
+                        Unlock for {{ subj3.amount }} ETB
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Search Section -->
+    <section class="search-section mb-4">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0">
+                        <i class="fas fa-search text-muted"></i>
+                    </span>
+                    <input type="text" id="keywords" class="form-control border-start-0" placeholder="Search jobs by title, company, or keywords...">
+                    <button id="advancedSearchBtn" class="btn btn-outline-primary">
+                        <i class="fas fa-sliders-h me-1"></i> Advanced
+                    </button>
+                </div>
+            </div>
+            <div class="col-md-4 mt-2 mt-md-0">
+                <button id="mobileFilterToggle" class="btn btn-outline-secondary mobile-filter-btn">
+                    <i class="fas fa-filter me-2"></i> Filters
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <div class="row">
+        <!-- Filters Sidebar -->
+        <div class="col-lg-3 mb-4">
+            <div class="filter-sidebar" id="filterSidebar">
+                <div class="d-flex justify-content-between align-items-center mb-3 d-lg-none">
+                    <h5 class="mb-0">Filters</h5>
+                    <button type="button" class="btn-close" id="closeFilterSidebar"></button>
+                </div>
+
+                <form id="filterForm">
+                    {% csrf_token %}
+                    
+                    <div class="filter-group">
+                        <h6 class="filter-title">
+                            <i class="fas fa-building"></i> Departments
+                        </h6>
+                        <div class="checkbox-list">
+                            {% for dept in cata %}
+                            <div class="checkbox-item">
+                                <input type="checkbox" name="departments" value="{{ dept.id }}" id="dept{{ dept.id }}" 
+                                    {% if dept.id in selected_dept_ids %}checked{% endif %}>
+                                <label for="dept{{ dept.id }}" class="mb-0">{{ dept.title }}</label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="filter-group">
+                        <h6 class="filter-title">
+                            <i class="fas fa-map-marker-alt"></i> Location
+                        </h6>
+                        <div class="checkbox-list">
+                            {% for loc_item in loc %}
+                            <div class="checkbox-item">
+                                <input type="checkbox" name="location" value="{{ loc_item.id }}" id="loc{{ loc_item.id }}">
+                                <label for="loc{{ loc_item.id }}" class="mb-0">{{ loc_item.title }}</label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="filter-group">
+                        <h6 class="filter-title">
+                            <i class="fas fa-money-bill-wave"></i> Salary Range
+                        </h6>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <input type="number" name="mins" id="minSalary" class="form-control form-control-sm" placeholder="Min ETB">
+                            </div>
+                            <div class="col-6">
+                                <input type="number" name="maxs" id="maxSalary" class="form-control form-control-sm" placeholder="Max ETB">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="filter-group">
+                        <h6 class="filter-title">
+                            <i class="fas fa-briefcase"></i> Job Type
+                        </h6>
+                        <div class="checkbox-list">
+                            <div class="checkbox-item">
+                                <input type="checkbox" name="typ" value="Full-time" id="fullTime">
+                                <label for="fullTime" class="mb-0">Full-time</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" name="typ" value="Part-time" id="partTime">
+                                <label for="partTime" class="mb-0">Part-time</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" name="typ" value="Contract" id="contract">
+                                <label for="contract" class="mb-0">Contract</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" name="typ" value="Internship" id="internship">
+                                <label for="internship" class="mb-0">Internship</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="filter-group">
+                        <h6 class="filter-title">
+                            <i class="fas fa-chart-line"></i> Experience
+                        </h6>
+                        <div class="checkbox-list">
+                            <div class="checkbox-item">
+                                <input type="checkbox" name="exp" value="0" id="entryLevel">
+                                <label for="entryLevel" class="mb-0">Entry Level</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" name="exp" value="2" id="midLevel">
+                                <label for="midLevel" class="mb-0">Mid Level</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" name="exp" value="4" id="seniorLevel">
+                                <label for="seniorLevel" class="mb-0">Senior Level</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-check me-2"></i> Apply Filters
+                        </button>
+                        <button type="button" id="resetFilters" class="btn btn-outline-secondary">
+                            <i class="fas fa-redo me-2"></i> Reset
+                        </button>
+                    </div>
+                </form>
+            </div>
+            <div class="overlay" id="overlay"></div>
+        </div>
+
+        <!-- Job Listings -->
+        <div class="col-lg-9">
+            <div class="results-header">
+                <h4 id="jobsCount" class="mb-0">Loading jobs...</h4>
+                <div class="d-flex align-items-center">
+                    <span class="me-2 text-muted">Sort by:</span>
+                    <select id="sortJobs" class="form-select form-select-sm" style="width: auto;">
+                        <option value="newest">Newest First</option>
+                        <option value="oldest">Oldest First</option>
+                        <option value="highest">Highest Salary</option>
+                        <option value="lowest">Lowest Salary</option>
+                        <option value="closing">Closing Soon</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="jobsList">
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary mb-3" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="text-muted">Loading jobs...</p>
+                </div>
+            </div>
+
+            <div class="pagination" id="pagination">
+                <!-- Pagination will be loaded here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Call to Action -->
+<section class="bg-primary text-white py-5 mt-5">
+    <div class="container text-center">
+        <h3 class="mb-3">Ready to find your next career opportunity?</h3>
+        <p class="mb-4">Create an account to save jobs, get personalized recommendations, and apply easily.</p>
+        <a href="{% url 'org:company_register' %}" class="btn btn-light btn-lg">
+            <i class="fas fa-user-plus me-2"></i> Create Free Account
+        </a>
+    </div>
+</section>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    // Global variables
+    var responsed = [];
+    var currentFilters = {};
+    var currentPage = 1;
+
+    // DOM Ready
+    $(document).ready(function() {
+        initializeEventListeners();
+        loadJobs(1);
+    });
+
+    // Initialize all event listeners
+    function initializeEventListeners() {
+        // Mobile filter toggle
+        $('#mobileFilterToggle').on('click', function() {
+            $('#filterSidebar').addClass('active');
+            $('#overlay').addClass('active');
+        });
+
+        $('#closeFilterSidebar').on('click', function() {
+            $('#filterSidebar').removeClass('active');
+            $('#overlay').removeClass('active');
+        });
+
+        // Advanced search toggle
+        $('#advancedSearchBtn').on('click', function() {
+            $('#filterSidebar').addClass('active');
+            $('#overlay').addClass('active');
+        });
+
+        $('#overlay').on('click', function() {
+            $('#filterSidebar').removeClass('active');
+            $(this).removeClass('active');
+        });
+
+        // Basic filters
+        $('#filterForm').on('submit', function(event) {
+            event.preventDefault();
+            const formData = new FormData(this);
+            currentFilters = Object.fromEntries(formData.entries());
+            loadJobs(1);
+            $('#filterSidebar').removeClass('active');
+            $('#overlay').removeClass('active');
+        });
+
+        $('#resetFilters').on('click', function() {
+            $('#filterForm')[0].reset();
+            currentFilters = {};
+            loadJobs(1);
+        });
+
+        // Search and sort
+        $('#keywords').on('input', debounce(function() {
+            loadJobs(1);
+        }, 500));
+
+        $('#sortJobs').on('change', function() {
+            loadJobs(1);
+        });
+    }
+
+    // Debounce function for search
+    function debounce(func, wait) {
+        let timeout;
+        return function() {
+            const context = this, args = arguments;
+            clearTimeout(timeout);
+            timeout = setTimeout(() => func.apply(context, args), wait);
+        };
+    }
+
+    // Load jobs with current filters
+    function loadJobs(page = 1) {
+        currentPage = page;
+        
+        // Show loading state
+        $('#jobsList').html(`
+            <div class="text-center py-5">
+                <div class="spinner-border text-primary mb-3" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="text-muted">Loading jobs...</p>
+            </div>
+        `);
+
+        // Get current filter values
+        const filters = {
+            ...currentFilters,
+            search: $('#keywords').val(),
+            sortBy: $('#sortJobs').val(),
+            page: page
+        };
+
+        fetchJobs(filters).then(response => {
+            renderJobs(response.jobs);
+            renderPagination(response.totalPages, page);
+            $('#jobsCount').text(`${response.totalCount} Jobs Found`);
+        }).catch(error => {
+            console.error('Error loading jobs:', error);
+            $('#jobsList').html(`
+                <div class="text-center py-5 text-danger">
+                    <i class="fas fa-exclamation-triangle fa-2x mb-3"></i>
+                    <p>Failed to load jobs. Please try again.</p>
+                    <button onclick="loadJobs(1)" class="btn btn-primary mt-2">Retry</button>
+                </div>
+            `);
+        });
+    }
+
+    // Fetch jobs from API
+    async function fetchJobs(filters = {}) {
+        // Use cached response or fetch new data
+        let allJobs = responsed.length ? responsed : [];
+
+        if (!allJobs.length) {
+            try {
+                const response = await fetch("{% url 'job:filter_job' %}", {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: new URLSearchParams({
+                        csrfmiddlewaretoken: document.querySelector('[name=csrfmiddlewaretoken]').value,
+                        ...filters
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                allJobs = data.jobs || [];
+                responsed = allJobs;
+                console.log(allJobs)
+            } catch (error) {
+                console.error("Error fetching jobs:", error);
+                return { jobs: [], totalCount: 0, totalPages: 0 };
+            }
+        }
+
+        // Apply filters
+        let filteredJobs = [...allJobs];
+
+        // Search filter
+        if (filters.search) {
+            const searchTerm = filters.search.toLowerCase();
+            filteredJobs = filteredJobs.filter(job => 
+                (job.title && job.title.toLowerCase().includes(searchTerm)) || 
+                (job.company_name && job.company_name.toLowerCase().includes(searchTerm)) ||
+                (job.description && job.description.toLowerCase().includes(searchTerm)) ||
+                (job.company && job.company.toLowerCase().includes(searchTerm))
+            );
+        }
+
+        // Department filter
+        if (filters.departments) {
+            const departments = Array.isArray(filters.departments) ? filters.departments : [filters.departments];
+            filteredJobs = filteredJobs.filter(job => {
+                if (!job.category && !job.department) return false;
+                const jobDepartments = job.category || job.department;
+                const deptArray = Array.isArray(jobDepartments) ? jobDepartments : [jobDepartments];
+                return deptArray.some(dept => 
+                    departments.includes(dept.id?.toString()) || 
+                    departments.includes(dept.toString())
+                );
+            });
+        }
+
+        // Location filter
+        if (filters.location) {
+            const locations = Array.isArray(filters.location) ? filters.location : [filters.location];
+            filteredJobs = filteredJobs.filter(job => {
+                if (!job.location) return false;
+                const jobLocations = Array.isArray(job.location) ? job.location : [job.location];
+                return jobLocations.some(loc => 
+                    locations.includes(loc.id?.toString()) ||
+                    locations.includes(loc.toString()) ||
+                    (loc.title && locations.some(filterLoc => loc.title.toLowerCase().includes(filterLoc.toLowerCase())))
+                );
+            });
+        }
+
+        // Salary filter
+        if (filters.mins) {
+            filteredJobs = filteredJobs.filter(job => 
+                job.salary && parseInt(job.salary) >= parseInt(filters.mins)
+            );
+        }
+
+        if (filters.maxs) {
+            filteredJobs = filteredJobs.filter(job => 
+                job.salary && parseInt(job.salary) <= parseInt(filters.maxs)
+            );
+        }
+
+        // Job type filter
+        if (filters.typ) {
+            const jobTypes = Array.isArray(filters.typ) ? filters.typ : [filters.typ];
+            filteredJobs = filteredJobs.filter(job => 
+                job.job_type && jobTypes.includes(job.job_type)
+            );
+        }
+
+        // Experience filter
+        if (filters.exp) {
+            const experiences = Array.isArray(filters.exp) ? filters.exp : [filters.exp];
+            filteredJobs = filteredJobs.filter(job => 
+                job.experience_level && experiences.includes(job.experience_level)
+            );
+        }
+
+        // Sort jobs
+        if (filters.sortBy) {
+            filteredJobs.sort((a, b) => {
+                switch(filters.sortBy) {
+                    case 'newest': 
+                        return new Date(b.created_at || b.posted_date || 0) - new Date(a.created_at || a.posted_date || 0);
+                    case 'oldest': 
+                        return new Date(a.created_at || a.posted_date || 0) - new Date(b.created_at || b.posted_date || 0);
+                    case 'highest': 
+                        return (parseInt(b.salary) || 0) - (parseInt(a.salary) || 0);
+                    case 'lowest': 
+                        return (parseInt(a.salary) || 0) - (parseInt(b.salary) || 0);
+                    case 'closing': 
+                        return new Date(a.closing_date || a.closingDate || 0) - new Date(b.closing_date || b.closingDate || 0);
+                    default: 
+                        return 0;
+                }
+            });
+        }
+
+        // Pagination
+        const pageSize = 5;
+        const totalCount = filteredJobs.length;
+        const totalPages = Math.ceil(totalCount / pageSize);
+        const startIndex = (filters.page - 1) * pageSize;
+        const paginatedJobs = filteredJobs.slice(startIndex, startIndex + pageSize);
+
+        return {
+            jobs: paginatedJobs,
+            totalCount,
+            totalPages,
+            currentPage: filters.page
+        };
+    }
+
+    // Render jobs to the page
+    function renderJobs(jobs) {
+        const jobsList = $('#jobsList');
+        
+        if (!jobs || jobs.length === 0) {
+            jobsList.html(`
+                <div class="text-center py-5">
+                    <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No jobs found</h5>
+                    <p class="text-muted">Try adjusting your filters or search terms</p>
+                    <button onclick="resetAllFilters()" class="btn btn-primary">Reset filters</button>
+                </div>
+            `);
+            return;
+        }
+
+        let html = '';
+        jobs.forEach(job => {
+            const isPremium = job.premium_job && !{{ chapa|yesno:"true,false" }};
+            const jobUrl = "{% url 'job:jobsDetails' 0 %}".replace("0", job.id);
+            const viewUrl = isPremium ? "{% url 'job:subscription' %}" : jobUrl;
+            const viewText = isPremium ? 'Upgrade to View' : 'View Details';
+            const viewIcon = isPremium ? 'fa-crown' : 'fa-eye';
+            
+            // Calculate days left
+            const closingDate = job.closing_date || job.closingDate;
+            const daysLeft = closingDate ? 
+                Math.floor((new Date(closingDate) - new Date()) / (1000 * 60 * 60 * 24)) : null;
+            let statusClass = 'status-open';
+            let statusText = 'Open';
+            
+            if (daysLeft !== null) {
+                if (daysLeft < 0) {
+                    statusClass = 'status-closed';
+                    statusText = 'Closed';
+                } else if (daysLeft === 0) {
+                    statusText = 'Closes today';
+                } else {
+                    statusText = `${daysLeft} day${daysLeft !== 1 ? 's' : ''} left`;
+                }
+            }
+
+            html += `
+            <div class="job-card ${isPremium ? 'premium' : ''}">
+                ${isPremium ? '<div class="premium-badge"><i class="fas fa-crown me-1"></i> PREMIUM</div>' : ''}
+                
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h3 class="job-title">${job.title || 'No Title'}</h3>
+                    <span class="status-badge ${statusClass}">
+                        <i class="fas fa-clock"></i> ${statusText}
+                    </span>
+                </div>
+                
+                <div class="company-name">
+                    <i class="fas fa-building"></i> ${job.company_name || job.company || 'Company not specified'}
+                </div>
+                
+                <div class="job-meta">
+                    <div class="meta-item">
+                        <i class="fas fa-map-marker-alt"></i> ${job.location || 'Location not specified'}
+                    </div>
+                    <div class="meta-item">
+                        <i class="fas fa-money-bill-wave"></i> ${job.salary ? 'ETB ' + job.salary : 'campany scale'}
+                    </div>
+                    <div class="meta-item">
+                        <i class="fas fa-briefcase"></i> ${job.job_type || job.type || 'Job type not specified'}
+                    </div>
+                    <div class="meta-item">
+                        <i class="fas fa-chart-line"></i> ${job.experience_level || job.experience || 'Experience not specified'} Years
+                    </div>
+                </div>
+                
+                <div class="job-actions">
+                    <a href="${viewUrl}" class="btn-view">
+                        <i class="fas ${viewIcon}"></i> ${viewText}
+                    </a>
+                    <button class="btn-secondary" onclick="shareJob(${job.id})">
+                        <i class="fas fa-share-alt"></i> Share
+                    </button>
+                    ${!isPremium ? `
+                    <button class="btn-secondary">
+                        <i class="far fa-bookmark"></i> Save
+                    </button>
+                    ` : ''}
+                </div>
+            </div>
+            `;
+        });
+        
+        jobsList.html(html);
+    }
+
+    // Render pagination controls
+    function renderPagination(totalPages, currentPage) {
+        const pagination = $('#pagination');
+        
+        if (totalPages <= 1) {
+            pagination.html('');
+            return;
+        }
+        
+        let html = '';
+        const maxVisiblePages = 2;
+        
+        // Previous button
+        if (currentPage > 1) {
+            html += `<a href="#" class="page-link" onclick="loadJobs(${currentPage - 1}); return false;">
+                <i class="fas fa-chevron-left"></i>
+            </a>`;
+        }
+        
+        // Page numbers
+        let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+        let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+        
+        if (endPage - startPage + 1 < maxVisiblePages) {
+            startPage = Math.max(1, endPage - maxVisiblePages + 1);
+        }
+        
+        for (let i = startPage; i <= endPage; i++) {
+            html += `<a href="#" class="page-link ${i === currentPage ? 'active' : ''}" 
+                onclick="loadJobs(${i}); return false;">${i}</a>`;
+        }
+        
+        // Next button
+        if (currentPage < totalPages) {
+            html += `<a href="#" class="page-link" onclick="loadJobs(${currentPage + 1}); return false;">
+                <i class="fas fa-chevron-right"></i>
+            </a>`;
+        }
+        
+        pagination.html(html);
+    }
+
+    // Share job functionality
+    async function shareJob(jobId) {
+        const jobUrl = "{% url 'job:jobsDetails' 0 %}".replace('0', jobId);
+        
+        try {
+            if (navigator.share) {
+                await navigator.share({
+                    title: 'Job Opportunity',
+                    text: 'Check out this job posting',
+                    url: jobUrl
+                });
+            } else {
+                // Fallback: copy to clipboard
+                await navigator.clipboard.writeText(jobUrl);
+                alert('Job link copied to clipboard!');
+            }
+        } catch (error) {
+            console.error('Error sharing job:', error);
+        }
+    }
+
+    // Reset all filters
+    function resetAllFilters() {
+        $('#keywords').val('');
+        $('#sortJobs').val('newest');
+        $('#filterForm')[0].reset();
+        currentFilters = {};
+        loadJobs(1);
+    }
+
+    // Make functions available globally
+    window.loadJobs = loadJobs;
+    window.shareJob = shareJob;
+    window.resetAllFilters = resetAllFilters;
+</script>
+{%endblock%}

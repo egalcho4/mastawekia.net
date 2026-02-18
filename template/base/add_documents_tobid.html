@@ -1,0 +1,51 @@
+{%extends 'base/base.html'%}
+{% load widget_tweaks %}
+{%load static%}
+{%block content%}
+<script src="{% static 'django_ckeditor_5/ckeditor.js' %}"></script>
+<link rel="stylesheet" href="{% static 'ckeditor/ckeditor.css' %}">
+
+
+ <div class="flex-1 overflow-auto p-6 m-2 p-5">
+ 	
+ 		<form method="post" action="" enctype="multipart/form-data" >
+            
+ 		{%csrf_token%}
+ 		<div>
+ 		<label class="block text-gray-700 mb-1">Select Your file to Upload</label>
+                            <div class="flex items-center justify-center w-full">
+                                <label class="flex flex-col w-full border-2 border-dashed rounded-lg cursor-pointer hover:bg-gray-50">
+                                    <div class="flex flex-col items-center justify-center pt-5 pb-6 px-4">
+                                        <i class="fas fa-cloud-upload-alt text-3xl text-gray-400 mb-2"></i>
+                                        <p class="text-sm text-gray-500">Click to upload or drag and drop</p>
+                                        <p class="text-xs text-gray-500">PDF, DOC, DOCX (Max. 5MB)</p>
+                                    </div>
+                                   {%render_field form.file  class="hidden"  %}
+                                </label>
+ 
+    
+</div>
+<button class="btn btn-success" type="submit">upload now</button>
+ 	
+ 	</form>
+  
+  {%for doc in doc%}
+
+   <button id="downloadTenderBtn" class="w-full bg-white border border-blue-600 text-blue-600 px-6 py-3 rounded-md hover:bg-blue-50 transition font-medium flex items-center justify-left">
+   <span>{{forloop.counter}}</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span>{{doc.name}}</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span>{{doc.size}}</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                        <i class="fas fa-download mr-2"></i> Download 
+                                    </button>
+  {%endfor%}
+ 	
+ 	
+
+
+ </div>
+  <script>
+        CKEDITOR.replace('editor');
+    </script>
+ {%endblock%}
+ {%block js_content%}
+
+  {%endblock%}
+ 	

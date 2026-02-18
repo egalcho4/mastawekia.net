@@ -1,0 +1,52 @@
+{%extends 'org/base.html'%}
+{%load static%}
+{% load widget_tweaks %}
+<script src="{% static 'django_ckeditor_5/ckeditor.js' %}"></script>
+{%load static%}
+{%block content%}
+
+
+ <div class="flex-1 overflow-auto p-6 m-2 p-5">
+    <div class="card ">
+<div class="card-header">
+    <h1 class="font-family-fantasy">Add Image to {{job.title}}</h1>
+</div>
+<form method="post" action="" enctype="multipart/form-data" >
+        {%csrf_token%}
+<div class="card-body">
+    <div>
+        
+    <label class="form-label">Add Employee Responsibility</label>
+    {{form.media}}
+    {{form.as_p}}
+
+</div>
+</div>
+<div class="card-footer">
+    <button class="btn btn-success" type="submit">Add now</button>
+ 
+</div>
+</form>
+{%for im in image%}
+<img src="{{im.image.url}}">
+
+{%endfor%}
+    
+     {%for im in image%}
+
+<iframe src="{{im.pdf}}" style="width: 100%;height: 400px;"></iframe>
+{%endfor%}</div>
+
+    
+        
+        
+    
+    
+    
+
+
+ </div>
+ {%endblock%}
+ {%block js_content%}
+  {%endblock%}
+    

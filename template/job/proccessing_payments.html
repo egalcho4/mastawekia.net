@@ -1,0 +1,77 @@
+{%extends 'job/base.html'%}
+{%load static%}
+{%block content%}
+
+ <!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobTender - Find Jobs & Tenders</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-gray-50 font-sans antialiased">
+   
+
+
+<!-- Insert after header -->
+<main class="py-12 bg-gray-50 min-h-screen">
+    <div class="container mx-auto px-4">
+        <div class="max-w-md mx-auto bg-white rounded-xl shadow-md overflow-hidden">
+            <div class="p-8">
+                <div class="text-center mb-8">
+                    <h1 class="text-2xl font-bold text-gray-800">Welcome To payment page</h1>
+                    <p class="text-gray-600">Select payment method to continue</p>
+                </div>
+                
+                <!-- Social Login -->
+                <div class="mb-6">
+                    
+                    
+                {%if messages%}
+                {%for message in messages%}
+                <div class="alert alert-danger" style="width:100%;background-color: red;color: white;">{{message}}</div>
+                {%endfor%}
+                {%endif%}
+                <!-- Login Form -->
+               
+                <div class="flex items-center my-4">
+                        <div class="flex-grow border-t border-gray-300"></div>
+                        <span class="mx-4 text-gray-500">or</span>
+                        <div class="flex-grow border-t border-gray-300"></div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 gap-2">
+                	<form action="{%url 'users:initiate-payment'%}" method="post" class="py-2 px-4 border rounded-lg flex items-center justify-center hover:bg-gray-50 transition">
+                		{%csrf_token%}
+                        <button type="submit" class="">
+                        	
+                            <img src="{%static 'img/chapa.jfif'%}" style="width:50px;height:50px;border-radius:50%"> chapa
+                          
+                        </button>
+                    </form>
+                    {%for bank in bank%}
+                        <button class="py-2 px-4 border rounded-lg flex items-center justify-center hover:bg-gray-50 transition">
+                            <a class="relative flex items-center p-4  !no-underline hover:!text-inherit hover:!bg-gray-100 w-full" href="{%url 'users:transferTobank' bank.id%}">
+                            	<img src="{{bank.logo.url}}" style="width:50px;height:50px;border-radius:50%">
+                    
+       
+        <span class="text-center w-full">{{bank.name}}</span>
+    </a>
+                        </button>
+                        {%endfor%}
+                    </div>
+                <div class="mt-6 text-center">
+                  
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+ <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+ 
+    
+{%endblock%}

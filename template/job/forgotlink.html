@@ -1,0 +1,131 @@
+{% extends "job/base.html" %}
+
+{% load i18n jazzmin static %}
+{% get_jazzmin_settings request as jazzmin_settings %}
+{% get_jazzmin_ui_tweaks as jazzmin_ui %}
+<div class="container-fluid">
+    
+
+    <div class="card">
+        <div class="card-body">
+    
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-body">
+{% block content %}
+    <p class="login-box-msg">{{ jazzmin_settings.welcome_sign }}</p>
+  
+
+
+    <form action="" method="post" id="myform">
+        {% csrf_token %}
+      
+         
+                        
+                        {%if messages%}
+                        {%for massage in messages%}
+                        {{massage}}
+                        {%endfor%}
+                        {%endif%}
+                         
+                     
+                    <div class="error">
+                     <span id="err" style="margin-left: 20px ; color:red"></span>
+                    </div>
+      Hello {{user.first_name}} please create new password
+      <br>
+      <label for="" class="form-label">New Password</label>
+        <div class="input-group mb-3">
+           
+            <div class="input-group-append">
+                <div class="input-group-text">
+                    <span class="fas fa-lock"></span>
+                </div>
+            </div>
+            <input type="password" name="password1"  class="form-control" placeholder="" id="password1" required placeholder="new password">
+            
+        </div>
+        <label for="" class="form-label">Confirm Password</label>
+        <div class="input-group mb-3">
+          
+            <div class="input-group-append">
+                <div class="input-group-text">
+                    <span class="fas fa-lock"></span>
+                </div>
+            </div>
+            <input type="password" name="password2"  class="form-control" placeholder="" id="password2" required placeholder="confirm password">
+            
+        </div>
+        
+        
+       
+          
+       
+       
+        <div class="row">
+            <div class="col-12">
+                <button type="submit" class="btn {{ jazzmin_ui.button_classes.primary }} btn-block">
+                    {% trans "Log in" %}
+                </button>
+            </div>
+        </div>
+        <div class="txt1 text-center p-t-54 p-b-20">
+          <p class="small fw-bold mt-2 pt-1 mb-0">Don't have an account? <a href="{%url 'job:register' %}"
+            class="link-danger text-primary">Sign Up</a></p>
+           
+         </div>
+    </form>
+</div></div></div>
+
+<script>
+    var myform=document.getElementById('myform');
+    myform.addEventListener("submit",(e)=>{
+        e.preventDefault()
+        if(validate()){
+            e.target.submit()
+        }
+    })
+    var err=document.getElementById('err')
+    //function validate(){
+        var un=document.getElementById('password1')
+      
+        un.addEventListener('keyup',()=>{
+            var phoneNumber = document.getElementById("password1").value;
+          
+            if (phoneNumber.length>=4) {
+                un.setAttribute("class","form-control is-valid")
+                err.innerHTML="password  is seem's  valid make it strong.";
+                err.style.color="green"
+                
+            } else {
+                un.setAttribute("class","form-control is-invalid")
+                err.innerHTML="password must be greater than 4 character \n and it must conatin combinations of letters \n and special character";
+            }
+            
+        })
+       
+   // }
+    //validate()
+    function validate(){
+        var phone= document.getElementById("password2").value;
+       
+           
+            var phoneNumber = document.getElementById("password1").value;
+            if(phoneNumber.length>=4){
+            if(phoneNumber==phone){
+                 return true
+            }else{
+                  return false
+            }
+        }else{
+           return false
+        }
+  
+
+
+    }
+</script>
+   
+{% endblock %}
+

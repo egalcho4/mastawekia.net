@@ -1,0 +1,42 @@
+{%extends 'org/base.html'%}
+{% load widget_tweaks %}
+{%load static%}
+{%block content%}
+
+
+ <div class="flex-1 overflow-auto p-6 m-2 p-5">
+    <div class="card ">
+<div class="card-header">
+    <h1 class="font-family-fantasy">Create Your Bid By Filling Bellow Form</h1>
+</div>
+<form method="post" action="" enctype="multipart/form-data" >
+        {%csrf_token%}
+<div class="card-body">
+    <div>
+        {%for field in form%}
+    <label class="form-label">{{field.label}}</label>
+    {%render_field field class="form-control" placeholder=field.label%}
+
+    {%endfor%}
+</div>
+</div>
+<div class="card-footer">
+    <button class="btn btn-success" type="submit">Post now</button>
+ 
+</div>
+</form>
+    
+     </div>
+ 	
+ 		
+ 		
+	
+ 	
+ 	
+
+
+ </div>
+ {%endblock%}
+ {%block js_content%}
+  {%endblock%}
+ 	

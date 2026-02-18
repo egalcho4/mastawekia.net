@@ -1,0 +1,130 @@
+{%load socialaccount%}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobTender - Find Jobs & Tenders</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-gray-50 font-sans antialiased">
+   
+
+
+<!-- Insert after header -->
+<main class="py-12 bg-gray-50 min-h-screen">
+    <div class="container mx-auto px-4">
+        <div class="max-w-md mx-auto bg-white rounded-xl shadow-md overflow-hidden">
+            <div class="p-8">
+                <div class="text-center mb-8">
+                    <h1 class="text-2xl font-bold text-gray-800">Welcome Back</h1>
+                    <p class="text-gray-600">Sign in to your account to continue</p>
+                </div>
+                
+                <!-- Social Login -->
+                <div class="mb-6">
+                    <div class="grid grid-cols-2 gap-4">
+                        <a href="{%provider_login_url 'google'%}" class="py-2 px-4 border rounded-lg flex items-center justify-center hover:bg-gray-50 transition">
+                            <i class="fab fa-google text-red-500 mr-2"></i>
+                            <span>Google</span>
+                        </a>
+                        <button class="py-2 px-4 border rounded-lg flex items-center justify-center hover:bg-gray-50 transition">
+                            <a class="relative flex items-center p-4 rounded-full border !no-underline hover:!text-inherit hover:!bg-gray-100 w-full" href="{%provider_login_url 'facebook'%}">
+        <svg class="w-6 h-6 text-blue-600 absolute left-4" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M22 12.07C22 6.48 17.52 2 12 2S2 6.48 2 12.07c0 5.02 3.66 9.18 8.44 9.93v-7.03h-2.5v-2.9h2.5V9.41c0-2.46 1.49-3.82 3.74-3.82 1.08 0 2.2.19 2.2.19v2.42h-1.24c-1.22 0-1.6.76-1.6 1.54v1.84h2.72l-.44 2.9h-2.28v7.03c4.78-.75 8.44-4.91 8.44-9.93z"/>
+        </svg>
+        <span class="text-center w-full">Facebook</span>
+    </a>
+                        </button>
+                    </div>
+                    <div class="flex items-center my-4">
+                        <div class="flex-grow border-t border-gray-300"></div>
+                        <span class="mx-4 text-gray-500">or</span>
+                        <div class="flex-grow border-t border-gray-300"></div>
+                    </div>
+                </div>
+                
+                <!-- Login Form -->
+                <form class="space-y-6" id="myforms" method="post" action="">
+                    {%csrf_token%}
+                    <div>
+                        <label class="block text-gray-700 mb-1">Email Address</label>
+                        <input type="text" name="email"  id="email"class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="login with email or username">
+                        <span style="display: none;color: red;" id="email_error">Please Enter valid email</span>
+                    </div>
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="block text-gray-700">Password</label>
+                            <a href="#" class="text-sm text-indigo-600 hover:text-indigo-800">Forgot password?</a>
+                        </div>
+                        <input type="password" name="password" id="password" class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="••••••••">
+                     <span style="display: none;color: red;" id="pass_error">Your password is not correct</span>
+                    </div>
+                    <div class="flex items-center">
+                        <input type="checkbox" id="remember" class="rounded text-indigo-600 focus:ring-indigo-500">
+                        <label for="remember" class="ml-2 text-gray-700">Remember me</label>
+                    </div>
+                    <button type="submit" class="w-full py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition">Sign In</button>
+                </form>
+                
+                <div class="mt-6 text-center">
+                  
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+ <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script type="text/javascript">
+    $(document).ready(function(){
+        $('#myform').on("submit",function(e){
+            //e.preventDefault();
+            var email=$('#email').val()
+            var password=$('#password').val()
+           
+            if(validateForm(email,password)){
+                $.ajax({
+                  url: "", // URL for the AJAX request
+                  method:'POST',
+                  data: {
+                      'email': email,
+                      'password': password,
+                      
+                      "csrfmiddlewaretoken":"{{ csrf_token }}"
+                  },
+                  dataType: 'json',
+                  success: function(response) {
+                  
+                    showAlert(response.status, response.message);
+                     
+                     
+
+                                       
+                  },
+                  error: function(xhr, status, error) {
+                      showAlert('error', 'An error occurred while sending the data.');
+                  }
+              });
+
+            }
+
+
+        })
+    })
+    function validateForm(email,password){
+       const regex = /^([^@\s]+)@((?:[-a-z0-9]+\.)+[a-z]{3,})$/i;
+           var em=email;
+           if(regex.test(em)){
+             return true;
+           }else{
+            document.getElementById('email_error').style.display="block"
+               return false;
+           }
+           if(password=="" || password==null){
+document.getElementById('pass_error').style.display="block"
+           }
+
+    }
+</script>

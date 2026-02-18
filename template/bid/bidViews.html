@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TenderHub - Tenders</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+    <!-- Header with auth state -->
+    <header>
+        <nav>
+            <a href="/">Home</a>
+            <a href="/tenders.html">Tenders</a>
+            
+            <div data-auth="authenticated" style="display: none;">
+                <span data-user-field="name"></span>
+                <button id="logoutButton">Logout</button>
+            </div>
+            
+            <div data-auth="unauthenticated">
+                <a href="/login.html">Login</a>
+                <a href="/register.html">Register</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto py-8">
+        <h1 class="text-3xl font-bold mb-6">Available Tenders</h1>
+        
+        <!-- Search and filters -->
+        <form id="searchForm" class="mb-8">
+            <input type="text" id="searchInput" placeholder="Search tenders..." class="search-input">
+            
+            <div class="filters-grid">
+                <select id="categoryFilter" class="filter-select">
+                    <option value="">All Categories</option>
+                    <!-- Options would be populated from API -->
+                </select>
+                
+                <div class="budget-range">
+                    <input type="number" id="minBudget" placeholder="Min budget" class="budget-input">
+                    <span>-</span>
+                    <input type="number" id="maxBudget" placeholder="Max budget" class="budget-input">
+                </div>
+                
+                <select id="locationFilter" class="filter-select">
+                    <option value="">All Locations</option>
+                    <!-- Options would be populated from API -->
+                </select>
+                
+                <select id="dateFilter" class="filter-select">
+                    <option value="">Any Time</option>
+                    <option value="7days">Next 7 Days</option>
+                    <option value="14days">Next 14 Days</option>
+                    <option value="30days">Next 30 Days</option>
+                    <option value="past">Past Tenders</option>
+                </select>
+                
+                <select id="sortTenders" class="filter-select">
+                    <option value="newest">Newest First</option>
+                    <option value="oldest">Oldest First</option>
+                    <option value="highest">Highest Budget</option>
+                    <option value="lowest">Lowest Budget</option>
+                    <option value="closing">Closing Soonest</option>
+                </select>
+                
+                <button type="submit" class="search-button">Apply Filters</button>
+            </div>
+        </form>
+        
+        <!-- Tenders list -->
+        <div id="tendersList" class="tenders-grid">
+            <!-- Tenders will be loaded here -->
+        </div>
+        
+        <!-- Pagination -->
+        <div id="pagination" class="pagination">
+            <!-- Pagination will be loaded here -->
+        </div>
+    </main>
+
+    <script >
+        // API Service
+class TenderHubAPI {
+    constructor() {
+        this.baseUrl = '/api';
+        this.authToken = localStorage.getItem('authToken');
+    }
+
+    async _fetch(url, options = {}) {
+        const headers = {
+            'Content-Type': 'application/json',
+            ...options.headers
+        };
+
+        if (this.authToken) {
+            headers['Authorization'] = `Bearer ${this.authToken}`;
+        }
+
+        const response = await fetch(`${this.baseUrl}${url}`, {
+            ...options,
+            headers,
+            credentials: 'include' // For session-based auth
+        });
+
+        if (!response.ok) {
+            const error = await response.json().catch(() => ({}));
+            throw new Error(error.message || 'Request failed');
+        }
+
+        return response.json();
+    }
+
+    // Tender methods
+    async getTenders(filters = {}, page = 1, pageSize = 10) {
+        const params = new URLSearchParams({
+            page,
+            page_size: pageSize,
+            ...filters
+        });
+        return this._fetch(`/tenders/?${params.toString()}`);
+    }
+
+    async getTenderDetails(tenderId) {
+        return this._fetch(`/tenders/${tenderId}/`);
+    }
+
+    async getSimilarTenders(tenderId) {
+        return this._fetch(`/tenders/${tenderId}/similar/`);
+    }
+
+    // Saved tenders
+    async getSavedTenders() {
+        return this._fetch('/saved-tenders/');
+    }
+
+    async saveTender(tenderId) {
+        return this._fetch(`/saved-tenders/${tenderId}/`, {
+            method: 'POST'
+        });
+    }
+
+    async unsaveTender(tenderId) {
+        return this._fetch(`/saved-tenders/${tenderId}/`, {
+            method: 'DELETE'
+        });
+    }
+
+    // Authentication
+    async login(email, password) {
+        const response = await this._fetch('/auth/login/', {
+            method: 'POST',
+            body: JSON.stringify({ email, password })
+        });
+        this.authToken = response.token;
+        localStorage.setItem('authToken', this.authToken);
+        return response;
+    }
+
+    async logout() {
+        await this._fetch('/auth/logout/', { method: 'POST' });
+        this.authToken = null;
+        localStorage.removeItem('authToken');
+    }
+
+    async register(userData) {
+        const response = await this._fetch('/auth/register/', {
+            method: 'POST',
+            body: JSON.stringify(userData)
+        });
+        this.authToken = response.token;
+        localStorage.setItem('authToken', this.authToken);
+        return response;
+    }
+
+    async getProfile() {
+        return this._fetch('/auth/profile/');
+    }
+
+    async updateProfile(profileData) {
+        return this._fetch('/auth/profile/', {
+            method: 'PATCH',
+            body: JSON.stringify(profileData)
+        });
+    }
+}
+
+// Initialize API service
+const api = new TenderHubAPI();
+
+// Example usage in your frontend
+document.addEventListener('DOMContentLoaded', function() {
+    // Load tenders
+    async function loadTenders() {
+        try {
+            const filters = {
+                search: document.getElementById('searchInput').value,
+                category: document.getElementById('categoryFilter').value,
+                min_budget: document.getElementById('minBudget').value,
+                max_budget: document.getElementById('maxBudget').value,
+                location: document.getElementById('locationFilter').value,
+                date_filter: document.getElementById('dateFilter').value,
+                sort_by: document.getElementById('sortTenders').value
+            };
+            
+            const page = parseInt(new URLSearchParams(window.location.search).get('page') || 1;
+            const { tenders, total_count, total_pages, current_page } = await api.getTenders(filters, page);
+            
+            renderTenders(tenders);
+            renderPagination(total_pages, current_page);
+            
+        } catch (error) {
+            console.error('Failed to load tenders:', error);
+            // Show error to user
+        }
+    }
+
+    // Load tender details
+    async function loadTenderDetails(tenderId) {
+        try {
+            const tender = await api.getTenderDetails(tenderId);
+            renderTenderDetails(tender);
+            
+            // Load similar tenders
+            const similarTenders = await api.getSimilarTenders(tenderId);
+            renderSimilarTenders(similarTenders);
+            
+        } catch (error) {
+            console.error('Failed to load tender details:', error);
+            // Show error to user
+        }
+    }
+
+    // Save/unsave tender
+    async function toggleSaveTender(tenderId, isSaved) {
+        try {
+            if (isSaved) {
+                await api.unsaveTender(tenderId);
+            } else {
+                await api.saveTender(tenderId);
+            }
+            return !isSaved;
+        } catch (error) {
+            console.error('Failed to toggle save:', error);
+            // Show error to user
+            return isSaved;
+        }
+    }
+
+    // Authentication
+    async function handleLogin(email, password) {
+        try {
+            const { user } = await api.login(email, password);
+            updateAuthState(user);
+            return true;
+        } catch (error) {
+            console.error('Login failed:', error);
+            // Show error to user
+            return false;
+        }
+    }
+
+    async function handleRegister(userData) {
+        try {
+            const { user } = await api.register(userData);
+            updateAuthState(user);
+            return true;
+        } catch (error) {
+            console.error('Registration failed:', error);
+            // Show error to user
+            return false;
+        }
+    }
+
+    async function handleLogout() {
+        try {
+            await api.logout();
+            updateAuthState(null);
+            return true;
+        } catch (error) {
+            console.error('Logout failed:', error);
+            return false;
+        }
+    }
+
+    // Update UI based on auth state
+    function updateAuthState(user) {
+        const authElements = document.querySelectorAll('[data-auth]');
+        authElements.forEach(el => {
+            if (user) {
+                if (el.dataset.auth === 'authenticated') {
+                    el.style.display = '';
+                } else {
+                    el.style.display = 'none';
+                }
+                
+                // Update user info
+                if (el.dataset.userField) {
+                    el.textContent = user[el.dataset.userField] || '';
+                }
+            } else {
+                if (el.dataset.auth === 'authenticated') {
+                    el.style.display = 'none';
+                } else {
+                    el.style.display = '';
+                }
+            }
+        });
+    }
+
+    // Check auth state on page load
+    async function checkAuthState() {
+        try {
+            const user = await api.getProfile();
+            updateAuthState(user);
+            return user;
+        } catch (error) {
+            updateAuthState(null);
+            return null;
+        }
+    }
+
+    // Initialize
+    checkAuthState();
+    
+    // Example event listeners
+    document.getElementById('searchForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        await loadTenders();
+    });
+    
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('loginEmail').value;
+        const password = document.getElementById('loginPassword').value;
+        await handleLogin(email, password);
+    });
+    
+    document.getElementById('logoutButton').addEventListener('click', async () => {
+        await handleLogout();
+    });
+
+    // More UI rendering functions would go here...
+    function renderTenders(tenders) {
+        const container = document.getElementById('tendersList');
+        container.innerHTML = '';
+        
+        if (tenders.length === 0) {
+            container.innerHTML = '<div class="no-results">No tenders found matching your criteria.</div>';
+            return;
+        }
+        
+        tenders.forEach(tender => {
+            const tenderEl = document.createElement('div');
+            tenderEl.className = 'tender-card';
+            tenderEl.innerHTML = `
+                <h3><a href="/tender-details.html?id=${tender.id}">${tender.title}</a></h3>
+                <div class="tender-meta">
+                    <span class="category">${tender.category?.name || 'Uncategorized'}</span>
+                    <span class="location">${tender.location}</span>
+                    <span class="budget">$${tender.budget.toLocaleString()}</span>
+                </div>
+                <p class="description">${tender.description.substring(0, 150)}...</p>
+                <div class="tender-footer">
+                    <span class="closing-date">Closes in ${tender.days_left} days</span>
+                    <button class="save-btn" data-tender-id="${tender.id}">
+                        ${tender.is_saved ? 'Saved' : 'Save'}
+                    </button>
+                </div>
+            `;
+            container.appendChild(tenderEl);
+        });
+        
+        // Add event listeners to save buttons
+        document.querySelectorAll('.save-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const tenderId = btn.dataset.tenderId;
+                const isSaved = btn.textContent === 'Saved';
+                const newState = await toggleSaveTender(tenderId, isSaved);
+                btn.textContent = newState ? 'Saved' : 'Save';
+            });
+        });
+    }
+    
+    function renderTenderDetails(tender) {
+        // Implementation for rendering tender details page
+    }
+    
+    function renderSimilarTenders(tenders) {
+        // Implementation for rendering similar tenders
+    }
+    
+    function renderPagination(totalPages, currentPage) {
+        // Implementation for rendering pagination
+    }
+});
+    </script>
+</body>
+</html>

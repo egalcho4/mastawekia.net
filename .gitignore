@@ -1,0 +1,27 @@
+# Django
+*.log
+*.pot
+*.pyc
+__pycache__/
+db.sqlite3
+media/
+mediafiles/
+
+.env
+.env.local
+.env.production
+.env.test
+.venv/
+venv/
+env/
+static/
+staticfiles/
+instance/
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.coverage
+coverage.xml
+*.cover
+.hypothesis/
+.pytest_cache/

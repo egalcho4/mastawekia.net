@@ -1,0 +1,174 @@
+{%extends 'base/base.html'%}
+{%load static%}
+{%block content%}
+<!-- User management content -->
+            <div class="flex-1 overflow-auto p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h1 class="text-2xl font-bold text-gray-800">Payment Requested</h1>
+                    
+                </div>
+
+                <!-- Filters and search -->
+                <div class="bg-white rounded-lg shadow p-4 mb-6">
+                    <form action="" method="get" >
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">User</label>
+                            <input type="text" class="w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500" name="q" placeholder="enter name">
+                               
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                            <select class="w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500" name="status">
+                                <option>payed</option>
+                                <option>CREATED</option>
+                                <option>Inprograss</option>
+                                
+                            </select>
+                        </div>
+                       
+                        <div class="flex items-end">
+                            <button class="w-full px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                Apply Filters
+                            </button>
+                        </div>
+                    
+                    </div>
+                    </form>
+                </div>
+
+                <!-- Users table -->
+                <div class="bg-white rounded-lg shadow overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Full Name
+                                    </th>
+                                   
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Phone
+                                    </th>
+                                   
+                                   
+
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        amount
+                                    </th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        bank
+                                    </th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        account
+                                    </th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        status
+                                    </th>
+                                    
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        date
+                                    </th>
+                                    
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                               {%for payment in com%}
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="flex-shrink-0 h-10 w-10">
+                                                <img class="h-10 w-10 rounded-full" src="{%static 'img/admin-avatar.png'%}" alt="">
+                                            </div>
+                                            <div class="ml-4">
+                                                <div class="text-sm font-medium text-gray-900">{{payment.user.first_name}} {{payment.user.last_name}}</div>
+                                                <div class="text-sm text-gray-500">{{payment.holder}}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-indigo-100 text-indigo-800">
+                                            {{payment.user.username}}
+                                        </span>
+                                    </td>
+                                   
+                                                                    
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                            {{payment.amount}} ETB
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        {{payment.method}}
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                       {{payment.acc_number}}
+                                        
+                                    </td>
+                                    
+                                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        {%if payment.status == "payed"%}
+                                        <a href="#" class="text-blue-600 hover:text-blue-900 mr-3" >
+                                           Payed
+                                        </a>
+                                            {%else%}
+                                            <a href="{%url 'base:aprove_request' payment.id%}" class="text-blue-600 hover:text-blue-900 mr-3">
+                                                Aprove
+                                                 </a>
+{%endif%}
+                                       
+                                        
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                      
+                                       {{payment.date|date:"SHORT_DATE_FORMAT"}}
+                                        
+                                    </td>
+                                </tr>
+                                {%endfor%}
+                                
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="bg-white px-4 py-3 flex items-center justify-between border-t border-gray-200 sm:px-6">
+                        {% if comp.has_other_pages %}
+        <nav aria-label="Page navigation mt-4" style="float:right">
+            <ul class="pagination justify-content-center">
+                {% if comp.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">First</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ comp.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">Previous</a>
+                    </li>
+                {% endif %}
+                
+                {% for num in comp.paginator.page_range %}
+                    {% if comp.number == num %}
+                        <li class="page-item active"><a class="page-link" href="#">{{ num }}</a></li>
+                    {% elif num > comp.number|add:'-3' and num < comp.number|add:'3' %}
+                        <li class="page-item"><a class="page-link" href="?page={{ num }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">{{ num }}</a></li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if comp.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ comp.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">Next</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ comp.paginator.num_pages }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">Last</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+        
+{%endblock%}

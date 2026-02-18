@@ -1,0 +1,166 @@
+{%load static%}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <!-- Primary Meta Tags -->
+    <title>Mastawekia.net - Find Jobs, Tenders & Career Opportunities in Ethiopia</title>
+    <meta name="theme-color" content="#ff9900">
+    <meta name="title" content="Mastawekia.net - Find Jobs, Tenders & Career Opportunities in Ethiopia">
+    <meta name="description" content="Discover the latest job openings, tenders, and career opportunities in Ethiopia. Connect with employers and find your dream job or business opportunity today.">
+    
+    <!-- Open Graph / Facebook Meta Tags -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://mastawekia.net/">
+    <meta property="og:title" content="Mastawekia.net - Find Jobs, Tenders & Career Opportunities in Ethiopia">
+    <meta property="og:description" content="Discover the latest job openings, tenders, and career opportunities in Ethiopia. Connect with employers and find your dream job or business opportunity today.">
+    <meta property="og:image" content="{% static 'img/logo-social.png' %}">
+    
+    <!-- Twitter Meta Tags -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://mastawekia.net/">
+    <meta property="twitter:title" content="Mastawekia.net - Find Jobs, Tenders & Career Opportunities in Ethiopia">
+    <meta property="twitter:description" content="Discover the latest job openings, tenders, and career opportunities in Ethiopia. Connect with employers and find your dream job or business opportunity today.">
+    <meta property="twitter:image" content="{% static 'img/logo.png' %}">
+    
+    <!-- Canonical URL -->
+    <link rel="canonical" href="https://mastawekia.net/">
+    
+    <!-- Favicon -->
+    <link rel="icon" href="{% static 'img/logo.png' %}" type="image/x-icon">
+    <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
+    
+    <!-- CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+    
+    <!-- Elfsight All-in-One Chat -->
+    <script src="https://static.elfsight.com/platform/platform.js" async></script>
+    <div class="elfsight-app-0128d165-2fac-4461-affd-335ca1a80ce8" data-elfsight-app-lazy></div>
+</head>
+<body class="bg-gray-50 font-sans antialiased min-w-[320px]">
+    <!-- Header -->
+    <header class="shadow-sm sticky top-0 z-50 w-full" style="background-color: #ff9900;">
+        <div class="w-full mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <img src="{%static 'img/logo.png'%}" alt="Logo" class="h-10">
+                <a href="index.html" class="text-2xl font-bold text-indigo-600" style="text-decoration: none;">Mastawekia.net</a>
+            </div>
+            
+            <nav class="hidden md:block md:flex items-center space-x-8">
+                <a href="{%url 'job:home'%}" class="text-gray-700 hover:text-indigo-600 transition" style="text-decoration: none;">Home</a>
+                <a href="{%url 'job:job_home'%}" class="text-gray-700 hover:text-indigo-600 transition" style="text-decoration: none;">Jobs</a>
+                <a href="{%url 'tender:tender_home'%}" class="text-gray-700 hover:text-indigo-600 transition" style="text-decoration: none;">Tenders</a>
+                <a href="{%url 'tender:aboutUs'%}" class="text-gray-700 hover:text-indigo-600 transition" style="text-decoration: none;">About</a>
+                <a href="{%url 'tender:contactUs'%}" class="text-gray-700 hover:text-indigo-600 transition" style="text-decoration: none;">Contact</a>
+                
+                <div class="flex items-center space-x-4 ml-6">
+                    {%if request.user.is_authenticated%}
+                    {%if request.user.typ == 1%}
+                      <a href="{%url 'tender:profile'%}" class="px-4 py-2 text-indigo-600 border border-indigo-600 rounded-md hover:bg-indigo-50 transition"><img src="{%static 'img/admin-avatar.png'%}" style="width:30px;height: 30px;border-radius: 50%;" /></a>
+                    {%elif request.user.typ == 2 %}
+                    <a href="{%url 'job:profile'%}" class="px-4 py-2 text-indigo-600 border border-indigo-600 rounded-md hover:bg-indigo-50 transition"><img src="{%static 'img/admin-avatar.png'%}" style="width:30px;height: 30px;border-radius: 50%;" /></a>
+                    {%else%}
+                      <a href="#" class="px-4 py-2 text-indigo-600 border border-indigo-600 rounded-md hover:bg-indigo-50 transition"><img src="{%static 'img/admin-avatar.png'%}" style="width:30px;height: 30px;border-radius: 50%;" /></a>
+                    {%endif%}
+                    {%else%}
+                    <a href="{%url 'job:login_user'%}" class="px-4 py-2 text-indigo-600 border border-indigo-600 rounded-md hover:bg-indigo-50 transition" style="text-decoration: none;">Login</a>
+                    <a href="{%url 'job:register'%}" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition" style="text-decoration: none;">Register</a>
+                    {%endif%}
+                </div>
+            </nav>
+            
+            <!-- Mobile menu button -->
+            <button id="mobile-menu-button" class="md:hidden text-gray-700">
+                <i class="fas fa-bars text-2xl"></i>
+            </button>
+        </div>
+        
+        <!-- Mobile menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white py-2 px-4 shadow-lg">
+            <a href="{%url 'job:home'%}" class="block py-2 text-gray-700 hover:text-indigo-600" style="text-decoration: none;">Home</a>
+            <a href="{%url 'job:job_home'%}" class="block py-2 text-gray-700 hover:text-indigo-600" style="text-decoration: none;">Jobs</a>
+            <a href="{%url 'tender:tender_home'%}" class="block py-2 text-gray-700 hover:text-indigo-600" style="text-decoration: none;">Tenders</a>
+            <a href="{%url 'tender:aboutUs'%}" class="block py-2 text-gray-700 hover:text-indigo-600" style="text-decoration: none;">About</a>
+            <a href="{%url 'tender:contactUs'%}" class="block py-2 text-gray-700 hover:text-indigo-600" style="text-decoration: none;">Contact</a>
+            <div class="pt-2 border-t mt-2">
+               {%if request.user.is_authenticated%}
+                    {%if request.user.typ == 1%}
+                      <a href="{%url 'tender:profile'%}" class="flex"><img src="{%static 'img/admin-avatar.png'%}" style="width:30px;height: 30px;border-radius: 50%;" />Profile</a> 
+                    {%elif request.user.typ == 2 %}
+                    <a href="{%url 'job:profile'%}" class="flex"><img src="{%static 'img/admin-avatar.png'%}" style="width:30px;height: 30px;border-radius: 50%;" />Profile</a> 
+                    {%else%}
+                      <a href="#" class="flex"><img src="{%static 'img/admin-avatar.png'%}" style="width:30px;height: 30px;border-radius: 50%;" /> Profile</a> 
+                    {%endif%}
+                    {%else%}
+                    <a href="{%url 'job:login_user'%}" class="px-4 py-2 text-indigo-600 border border-indigo-600 rounded-md hover:bg-indigo-50 transition" style="text-decoration: none;">Login</a>
+                    <a href="{%url 'job:register'%}" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition" style="text-decoration: none;">Register</a>
+                    {%endif%}
+            </div>
+        </div>
+    </header>
+
+
+<!-- Insert after header in index.html -->
+{%block content%}
+{%endblock%}
+
+
+        <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-4">JobTender</h3>
+                    <p class="text-gray-400">Connecting professionals with the best job and tender opportunities worldwide.</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Quick Links</h4>
+                    <ul class="space-y-2">
+                        <li><a href="{%url 'job:home'%}" class="text-gray-400 hover:text-white transition">Home</a></li>
+                        <li>
+                            <a href="{%url 'job:job_home'%}" class="text-gray-400 hover:text-white transition">Jobs</a></li>
+                        <li><a href="{%url 'tender:tender_home'}" class="text-gray-400 hover:text-white transition">Tenders</a></li>
+                        <li><a href="{%url 'tender:aboutUs'}" class="text-gray-400 hover:text-white transition">About Us</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">For Employers</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Post a Job</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Post a Tender</a></li>
+                        <li><a href="{%url 'org:company_register'%}" class="text-gray-400 hover:text-white transition">Company Registration</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Contact Us</h4>
+                    <ul class="space-y-2">
+                        <li class="flex items-center space-x-2"><i class="fas fa-map-marker-alt"></i> <span class="text-gray-400">1 Business Arbamich, Ethiopia</span></li>
+                        <li class="flex items-center space-x-2"><i class="fas fa-phone"></i> <span class="text-gray-400">+251916916399</span></li>
+                        <li class="flex items-center space-x-2"><i class="fas fa-envelope"></i> <span class="text-gray-400">info@mastawekia.net</span></li>
+                    </ul>
+                </div>
+               
+            </div>
+             <div class="col-md-4">
+                <h5>Download Our App</h5>
+                <a href="{% static 'app/mastawekia.apk' %}" download  class="btn btn-outline-light btn-sm mb-2"><i class="bi bi-android"></i> Download for Android</a>
+                <a href="#" class="btn btn-outline-light btn-sm d-none"><i class="bi bi-apple"></i> Download for iOS</a>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400 d-flex flex-wrap-wrap">
+                <p>&copy; 2025 mastawekia.net. All rights reserved.</p>
+                 <p><b>Pawored By</b> <a href="https://abiastech.com" class="text-[#ff9900]">Abias Tech</a></p>
+            </div>
+            
+        </div>
+    </footer>
+{%block js%}
+    <script src="{%static 'js/main.js'%}"></script>
+{%endblock%}
+
+</body>
+</html>

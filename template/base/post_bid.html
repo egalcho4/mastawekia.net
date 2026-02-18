@@ -1,0 +1,70 @@
+{%extends 'base/base.html'%}
+{% load widget_tweaks %}
+{%load static%}
+{%block content%}
+<script src="{% static 'django_ckeditor_5/ckeditor.js' %}"></script>
+<link rel="stylesheet" href="{% static 'ckeditor/ckeditor.css' %}">
+
+ <div class="flex-1 overflow-auto p-6 m-2 p-5">
+    <div class="card ">
+<div class="card-header">
+    <h1 class="font-family-fantasy">Create Your Bid By Filling Bellow Form</h1>
+</div>
+<form method="post" action="" enctype="multipart/form-data" >
+        {%csrf_token%}
+<div class="card-body">
+   
+    {{ form.media }}
+    <div>
+       
+    <label class="form-label">Title</label>
+    {%render_field form.title class="form-control" placeholder=form.title.label%}
+<label class="form-label">Catagories</label>
+<div style="max-height: 200px;overflow-y: auto;">
+    {{form.categor}}
+</div>
+<label class="form-label">closing date</label>
+    {%render_field form.closing_date class="form-control" placeholder=form.closing_date.label%}
+  <label class="form-label">Location(Country)</label>
+    {%render_field form.loc class="form-control" placeholder=form.loc.label%}
+    <label class="form-label">status</label>
+    {%render_field form.status class="form-control" placeholder=form.status.label%} 
+    
+      <label class="form-label">Contact Person(optional)</label>
+    {%render_field form.contact_person class="form-control" placeholder=form.contact_person.label%}  
+    <label class="form-label">Contact Email (optional)</label>
+    {%render_field form.contact_email class="form-control" placeholder=form.contact_email.label%} 
+    <label class="form-label">contact phone(optional)</label>
+    {%render_field form.contact_phone class="form-control" placeholder=form.contact_phone.label%} 
+<label class="form-label">Company</label>
+    {%render_field form.org class="form-control" placeholder=form.org.label%}
+<label class="form-label">{{ form.premium_bid }} Premium Bid</label>
+    <br>
+    <label class="form-label">Describe bid</label>
+    <div style="width: 98%;overflow-x: auto;">
+
+        {{ form.description}}
+    </div>
+    
+</div>
+</div>
+<div class="card-footer">
+    <button class="btn btn-success" type="submit">Post now</button>
+ 
+</div>
+</form>
+    
+     </div>
+ 	
+ 		
+ 		
+	
+ 	
+ 	
+
+
+ </div>
+ {%endblock%}
+ {%block js_content%}
+  {%endblock%}
+ 	

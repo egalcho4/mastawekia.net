@@ -1,0 +1,107 @@
+{%extends 'base/base.html'%}
+{% load widget_tweaks %}
+{%load static%}
+{%block content%}
+<script src="{% static 'django_ckeditor_5/ckeditor.js' %}"></script>
+<link rel="stylesheet" href="{% static 'ckeditor/ckeditor.css' %}">
+
+ <div class="flex-1 overflow-auto p-6 m-2 p-5">
+    <div class="card ">
+<div class="card-header">
+    <h1 class="font-family-fantasy">Create Your Job By Filling Bellow Form</h1>
+    <div>
+        <span>
+            You have to write samething in bellow word pade page to use advanced word pad post jobs first and then edit at action
+        </span>
+    </div>
+</div>
+<form method="post" action="" enctype="multipart/form-data" >
+        {%csrf_token%}
+<div class="card-body">
+    <div>
+       
+        {{form.media}}
+        
+    <label class="form-label">TITLE</label>
+    {%render_field form.title class="form-control" placeholder=form.title.label%}
+    
+    <label class="form-label">Dedline</label>
+    {%render_field form.dedline class="form-control" placeholder=form.dedline.label%}
+     <div class="form-group">
+        
+    <label class="form-label"><b>Location(country)</b></label>
+    <div style="max-height: 200px;overflow-y: auto;">
+        {{form.locat }} 
+    </div>
+           
+        
+    
+    <label class="form-label"><b>Departiment</b></label>
+    <div style="max-height: 200px;overflow-y: auto;">
+    {{form.departiment }}
+</div>
+ 
+    <label class="form-label">salary</label>
+    {%render_field form.salary class="form-control" placeholder=form.salary.label%}
+
+    <label class="form-label">Types Of Job</label>
+    {%render_field form.typ class="form-control" placeholder=form.typ.label%}
+    <label class="form-label">min expriance</label>
+    {%render_field form.min_expriance class="form-control" placeholder=form.min_expriance.label%}
+     <label class="form-label">max expriance</label>
+    {%render_field form.max_expriance class="form-control" placeholder=form.max_expriance.label%}
+    
+    <label class="form-label">Level Of education</label>
+   <div style="max-height: 200px;overflow-y: auto;">
+    {{form.level }}
+</div>
+    <label class="form-label">Company Anaunced</label>
+    {%render_field form.company_name class="form-control" placeholder=form.company_name.label%}
+    <label class="form-label">Is this Job Premium</label>
+    {%render_field form.premium_job class="form-control" placeholder=form.premium_job.label%}
+    
+    <label class="form-label">Are You need to display dscription only</label>
+    {%render_field form.description_only class="form-control" placeholder=form.description_only.label%}
+    <label class="form-label">dscription</label>
+    <div style="width:90%;overflow-x:auto;">
+        {{ form.text }}
+    </div>
+    
+    <label class="form-label">Requirements</label>
+    <div style="width:90%;overflow-x:auto;">
+        {{ form.requirements }}
+    </div>
+    <label class="form-label">Skill To Have</label>
+    <div style="width:90%;overflow-x:auto;">
+        {{ form.skill_to_have }}
+    </div>
+    <label class="form-label">Responsibility</label>
+    <div style="width:90%;overflow-x:auto;">
+        {{ form.responsibilitie }}
+    </div>
+    <label class="form-label">Benefits</label>
+    <div style="width:90%;overflow-x:auto;">
+        {{ form.benefits }}
+    </div>
+</div>
+</div>
+<div class="card-footer">
+    <button class="btn btn-success" type="submit">Post now</button>
+ 
+</div>
+</form>
+    
+     </div>
+    
+        
+        
+    
+    
+    
+
+
+ </div>
+ {%endblock%}
+ {%block js_content%}
+  {%endblock%}
+    

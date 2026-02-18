@@ -1,0 +1,456 @@
+{%extends 'job/base.html'%}
+{%block content%}
+
+<style type="text/css">
+    .btn{
+        cursor:pointer;
+    }
+    .error-message {
+        color: #ef4444;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+        display: none;
+    }
+    .success-border {
+        border-color: #10b981 !important;
+    }
+    .error-border {
+        border-color: #ef4444 !important;
+    }
+</style>
+
+<main class="py-12 bg-gray-50 min-h-screen">
+    <div class="container mx-auto px-4">
+        <div class="max-w-2xl mx-auto bg-white rounded-xl shadow-md overflow-hidden">
+            <div class="md:flex">
+                <!-- Registration Form -->
+                <div class="p-8 w-full">
+                    <div class="text-center mb-8">
+                        <h1 class="text-2xl font-bold text-gray-800">Create Your Account</h1>
+                        <p class="text-gray-600">Join thousands of professionals finding opportunities</p>
+                    </div>
+                    
+                    <!-- Registration Steps -->
+                    <div class="mb-8">
+                        <div class="flex items-center">
+                            <div class="flex items-center text-indigo-600 relative">
+                                <div class="rounded-full transition duration-500 ease-in-out h-8 w-8 py-1 border-2 border-indigo-600 flex items-center justify-center">
+                                    1
+                                </div>
+                                <div class="absolute top-0 -ml-10 text-center mt-10 w-32 text-xs font-medium text-indigo-600">Personal Info</div>
+                            </div>
+                            <div class="flex-auto border-t-2 transition duration-500 ease-in-out border-gray-300"></div>
+                            <div class="flex items-center text-gray-500 relative">
+                                <div class="rounded-full transition duration-500 ease-in-out h-8 w-8 py-1 border-2 border-gray-300 flex items-center justify-center">
+                                    2
+                                </div>
+                                <div class="absolute top-0 -ml-10 text-center mt-10 w-32 text-xs font-medium text-gray-500">Professional Info</div>
+                            </div>
+                            <div class="flex-auto border-t-2 transition duration-500 ease-in-out border-gray-300"></div>
+                            <div class="flex items-center text-gray-500 relative">
+                                <div class="rounded-full transition duration-500 ease-in-out h-8 w-8 py-1 border-2 border-gray-300 flex items-center justify-center">
+                                    3
+                                </div>
+                                <div class="absolute top-0 -ml-10 text-center mt-10 w-32 text-xs font-medium text-gray-500">Account Setup</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <form class="space-y-6" action="" method="post" enctype="multipart/form-data" id="form">
+                        {%csrf_token%}
+                        {%if messages%}
+                        {%for message in messages%}
+                        <span class="w-full text-center text-red-400">{{message}}</span>
+                        {%endfor%}
+                        {%endif%}
+                        
+                        <!-- Step 1: Personal Information -->
+                        <div id="step-1" class="step-content">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-gray-700 mb-1">First Name</label>
+                                    <input type="text" name="lname" class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="First name" id="fname" required>
+                                    <div class="error-message" id="fname-error">First name is required</div>
+                                </div>
+                                <div>
+                                    <label class="block text-gray-700 mb-1">Last Name</label>
+                                    <input type="text" name="fname" id="lname" class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Last name" required>
+                                    <div class="error-message" id="lname-error">Last name is required</div>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 mb-1">Email Address</label>
+                                <input type="email" id="email" name="email" class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="your@email.com" required>
+                                <div class="error-message" id="email-error">Please enter a valid email address</div>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 mb-1">Phone Number</label>
+                                <input type="tel" id="phone" name="phone" class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="09(___) ____" required>
+                                <div class="error-message" id="phone-error">Please enter a valid phone number (at least 10 digits)</div>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 mb-1">What you're Looking For</label>
+                                <select class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" name="type" id="typed" required>
+                                    <option value="">Choose one...</option>
+                                    <option value="1">Tender(ጨርታ)</option>
+                                    <option value="2">Job(ሲራ)</option>
+                                </select>
+                                <div class="error-message" id="type-error">Please select an option</div>
+                                <input type="hidden" name="plan" value="0" id="plan">
+                            </div>
+                            <div class="flex justify-end">
+                                <button type="button" onclick="validateStep1()" class="btn px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition">Next</button>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 2: Professional Information -->
+                        <div id="step-2" class="step-content hidden">
+                            <div>
+                                <label class="block text-gray-700 mb-1">Profession/Title</label>
+                                <input type="text" name="title" class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="e.g. Software Developer" required>
+                                <div class="error-message" id="title-error">Profession/Title is required</div>
+                            </div>
+                            <div class="hidden">
+                                <label class="block text-gray-700 mb-1">Departments</label>
+                                <select name="industry" class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <option value="">Select department</option>
+                                    <option value="tech">Technology</option>
+                                    <option value="finance">Finance</option>
+                                    <option value="healthcare">Healthcare</option>
+                                    <option value="education">Education</option>
+                                    <option value="construction">Construction</option>
+                                </select>
+                            </div>
+                            <div class="flex justify-between">
+                                <button type="button" onclick="prevStep(1)" class="btn px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition">Back</button>
+                                <button type="button" onclick="validateStep2()" class="btn px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition">Next</button>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 3: Account Setup -->
+                        <div id="step-3" class="step-content hidden">
+                            <div>
+                                <label class="block text-gray-700 mb-1">Create Password</label>
+                                <input type="password" name="password" class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" id="pas1" required>
+                                <div class="mt-2 text-xs text-gray-500">
+                                    <p id="length-check" class="flex items-center"><span class="w-4 h-4 mr-1">•</span> At least 4 characters</p>
+                                    <p id="match-check" class="flex items-center"><span class="w-4 h-4 mr-1">•</span> Passwords must match</p>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 mb-1">Confirm Password</label>
+                                <input type="password" name="password1" class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" id="pas2" required>
+                                <div class="error-message" id="password-error">Passwords must match and be at least 4 characters long</div>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 mb-1">Promotion code (Optional)</label>
+                                <input type="text" name="promo" class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Enter code here">
+                            </div>
+                            <div class="flex items-center">
+                                <input type="checkbox" id="terms" class="rounded text-indigo-600 focus:ring-indigo-500" required>
+                                <label for="terms" class="ml-2 text-gray-700">I agree to the <a href="#" class="text-indigo-600 hover:text-indigo-800">Terms of Service</a> and <a href="#" class="text-indigo-600 hover:text-indigo-800">Privacy Policy</a></label>
+                            </div>
+                            <div class="error-message" id="terms-error">You must agree to the terms and conditions</div>
+                            <div class="flex justify-between">
+                                <button type="button" onclick="prevStep(2)" class="btn px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition">Back</button>
+                                <button type="submit" class="px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition">Create Account</button>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <p class="text-gray-600">Already have an account?</p>
+                            <a href="{%url 'job:login_user'%}" class="btn btn-outline-primary text-indigo-600 hover:text-indigo-800">Sign In</a>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Registration Benefits -->
+                <div class="hidden md:block md:w-1/3 bg-indigo-600 text-white p-8">
+                    <div class="h-full flex flex-col justify-center">
+                        <h2 class="text-xl font-bold mb-6">Why Join JobTender?</h2>
+                        <ul class="space-y-4">
+                            <li class="flex items-start">
+                                <i class="fas fa-check-circle mt-1 mr-3"></i>
+                                <span>Access thousands of jobs and tenders</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check-circle mt-1 mr-3"></i>
+                                <span>Get matched with relevant opportunities</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check-circle mt-1 mr-3"></i>
+                                <span>Receive alerts for new postings</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check-circle mt-1 mr-3"></i>
+                                <span>Connect with top employers</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check-circle mt-1 mr-3"></i>
+                                <span>Manage applications in one place</span>
+                            </li>
+                        </ul>
+                        <div class="mt-8 pt-6 border-t border-indigo-400">
+                            <p class="text-indigo-200">Already have an account?</p>
+                            <a href="{%url 'job:login_user'%}" class="inline-block mt-2 px-4 py-2 border border-white rounded-md hover:bg-white hover:text-indigo-600 transition">Sign In</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    // Validation functions
+    function validateEmail(email) {
+        const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return regex.test(email);
+    }
+
+    function validatePhone(phone) {
+        // Remove any non-digit characters and check length
+        const cleaned = phone.replace(/\D/g, '');
+        return cleaned.length >= 10;
+    }
+
+    function validatePassword(password) {
+        return password.length >= 4;
+    }
+
+    function showError(elementId, message) {
+        const errorElement = document.getElementById(elementId);
+        errorElement.textContent = message;
+        errorElement.style.display = 'block';
+        return false;
+    }
+
+    function hideError(elementId) {
+        const errorElement = document.getElementById(elementId);
+        errorElement.style.display = 'none';
+        return true;
+    }
+
+    function updateBorder(element, isValid) {
+        if (isValid) {
+            element.classList.remove('error-border');
+            element.classList.add('success-border');
+        } else {
+            element.classList.remove('success-border');
+            element.classList.add('error-border');
+        }
+    }
+
+    function updatePasswordChecks() {
+        const password = document.getElementById('pas1').value;
+        const confirmPassword = document.getElementById('pas2').value;
+        
+        const lengthCheck = document.getElementById('length-check');
+        const matchCheck = document.getElementById('match-check');
+        
+        // Update length check
+        if (password.length >= 4) {
+            lengthCheck.innerHTML = '<i class="fas fa-check-circle text-green-500 mr-1"></i> At least 4 characters';
+        } else {
+            lengthCheck.innerHTML = '<i class="fas fa-times-circle text-red-500 mr-1"></i> At least 4 characters';
+        }
+        
+        // Update match check
+        if (password === confirmPassword && password.length > 0) {
+            matchCheck.innerHTML = '<i class="fas fa-check-circle text-green-500 mr-1"></i> Passwords match';
+        } else if (password.length > 0 && confirmPassword.length > 0) {
+            matchCheck.innerHTML = '<i class="fas fa-times-circle text-red-500 mr-1"></i> Passwords must match';
+        } else {
+            matchCheck.innerHTML = '<span class="w-4 h-4 mr-1">•</span> Passwords must match';
+        }
+    }
+
+    // Step validation functions
+    function validateStep1() {
+        let isValid = true;
+        
+        const fname = document.getElementById('fname');
+        const lname = document.getElementById('lname');
+        const email = document.getElementById('email');
+        const phone = document.getElementById('phone');
+        const type = document.getElementById('typed');
+        
+        // Validate first name
+        if (!fname.value.trim()) {
+            showError('fname-error', 'First name is required');
+            updateBorder(fname, false);
+            isValid = false;
+        } else {
+            hideError('fname-error');
+            updateBorder(fname, true);
+        }
+        
+        // Validate last name
+        if (!lname.value.trim()) {
+            showError('lname-error', 'Last name is required');
+            updateBorder(lname, false);
+            isValid = false;
+        } else {
+            hideError('lname-error');
+            updateBorder(lname, true);
+        }
+        
+        // Validate email
+        if (!email.value.trim()) {
+            showError('email-error', 'Email is required');
+            updateBorder(email, false);
+            isValid = false;
+        } else if (!validateEmail(email.value)) {
+            showError('email-error', 'Please enter a valid email address');
+            updateBorder(email, false);
+            isValid = false;
+        } else {
+            hideError('email-error');
+            updateBorder(email, true);
+        }
+        
+        // Validate phone
+        if (!phone.value.trim()) {
+            showError('phone-error', 'Phone number is required');
+            updateBorder(phone, false);
+            isValid = false;
+        } else if (!validatePhone(phone.value)) {
+            showError('phone-error', 'Please enter a valid phone number (at least 10 digits)');
+            updateBorder(phone, false);
+            isValid = false;
+        } else {
+            hideError('phone-error');
+            updateBorder(phone, true);
+        }
+        
+        // Validate type selection
+        if (!type.value) {
+            showError('type-error', 'Please select what you are looking for');
+            updateBorder(type, false);
+            isValid = false;
+        } else {
+            hideError('type-error');
+            updateBorder(type, true);
+        }
+        
+        if (isValid) {
+            nextStep(2);
+        }
+        
+        return isValid;
+    }
+
+    function validateStep2() {
+        let isValid = true;
+        
+        const title = document.querySelector('input[name="title"]');
+        
+        // Validate title
+        if (!title.value.trim()) {
+            showError('title-error', 'Profession/Title is required');
+            updateBorder(title, false);
+            isValid = false;
+        } else {
+            hideError('title-error');
+            updateBorder(title, true);
+        }
+        
+        if (isValid) {
+            nextStep(3);
+        }
+        
+        return isValid;
+    }
+
+    // Multi-step form functionality
+    function nextStep(next) {
+        document.querySelectorAll('.step-content').forEach(step => {
+            step.classList.add('hidden');
+        });
+        
+        document.getElementById(`step-${next}`).classList.remove('hidden');
+        
+        // Update step indicators
+        document.querySelectorAll('.flex.items-center div:first-child').forEach((el, index) => {
+            if (index < next) {
+                el.classList.remove('border-gray-300', 'text-gray-500');
+                el.classList.add('border-indigo-600', 'text-indigo-600');
+            } else {
+                el.classList.remove('border-indigo-600', 'text-indigo-600');
+                el.classList.add('border-gray-300', 'text-gray-500');
+            }
+        });
+    }
+    
+    function prevStep(prev) {
+        nextStep(prev);
+    }
+    
+    // Real-time validation
+    document.addEventListener('DOMContentLoaded', function() {
+        // Password real-time validation
+        document.getElementById('pas1').addEventListener('input', updatePasswordChecks);
+        document.getElementById('pas2').addEventListener('input', updatePasswordChecks);
+        
+        // Form submission validation
+        document.getElementById('form').addEventListener('submit', function(e) {
+            const password = document.getElementById('pas1').value;
+            const confirmPassword = document.getElementById('pas2').value;
+            const terms = document.getElementById('terms').checked;
+            
+            let isValid = true;
+            
+            // Validate password
+            if (!validatePassword(password)) {
+                showError('password-error', 'Password must be at least 4 characters long');
+                updateBorder(document.getElementById('pas1'), false);
+                updateBorder(document.getElementById('pas2'), false);
+                isValid = false;
+            } else if (password !== confirmPassword) {
+                showError('password-error', 'Passwords do not match');
+                updateBorder(document.getElementById('pas1'), false);
+                updateBorder(document.getElementById('pas2'), false);
+                isValid = false;
+            } else {
+                hideError('password-error');
+                updateBorder(document.getElementById('pas1'), true);
+                updateBorder(document.getElementById('pas2'), true);
+            }
+            
+            // Validate terms
+            if (!terms) {
+                showError('terms-error', 'You must agree to the terms and conditions');
+                isValid = false;
+            } else {
+                hideError('terms-error');
+            }
+            
+            if (!isValid) {
+                e.preventDefault();
+            }
+        });
+        
+        // Real-time email validation
+        document.getElementById('email').addEventListener('blur', function() {
+            if (this.value.trim() && !validateEmail(this.value)) {
+                showError('email-error', 'Please enter a valid email address');
+                updateBorder(this, false);
+            } else if (this.value.trim()) {
+                hideError('email-error');
+                updateBorder(this, true);
+            }
+        });
+        
+        // Real-time phone validation
+        document.getElementById('phone').addEventListener('blur', function() {
+            if (this.value.trim() && !validatePhone(this.value)) {
+                showError('phone-error', 'Please enter a valid phone number (at least 10 digits)');
+                updateBorder(this, false);
+            } else if (this.value.trim()) {
+                hideError('phone-error');
+                updateBorder(this, true);
+            }
+        });
+    });
+</script>
+{%endblock%}
